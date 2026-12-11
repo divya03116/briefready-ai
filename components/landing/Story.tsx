@@ -26,10 +26,10 @@ const PARTS: { t: string; k?: "c" | "u"; note?: string }[] = [
 ];
 
 const CHAPTERS = [
-  { title: "Every phrase is read.", body: "The message is split into phrases. Nothing is summarised away and nothing is invented." },
-  { title: "Every quote is verified.", body: "Each phrase the model cites must exist, word for word, in the original message." },
-  { title: "Stated facts are Confirmed. Vague words are Unclear.", body: "“Show our menu” is a requirement. “Quickly” and “around 15k” become questions." },
-  { title: "Silence is Missing.", body: "Pages, hosting, revisions and support were never mentioned. These are the decisions that cause disputes later." },
+  { title: "It reads every phrase.", body: "The message is split into small pieces. Nothing gets summarised away and nothing gets added." },
+  { title: "It checks the quotes.", body: "If the AI points to a phrase, that phrase has to appear in the client's message, word for word." },
+  { title: "Clear asks are Confirmed. Fuzzy words are Unclear.", body: "“Show our menu” is something you can build. “Quickly” and “around 15k” turn into questions for the client." },
+  { title: "Whatever they skipped is Missing.", body: "Number of pages, hosting, rounds of revisions and support never came up. These are the things people argue about later." },
 ];
 
 export function Story() {
@@ -76,7 +76,7 @@ export function Story() {
       <div className="story-pin flex min-h-[100svh] items-center py-20">
         <div className="mx-auto grid w-full max-w-7xl items-center gap-10 px-4 sm:px-6 lg:grid-cols-[0.85fr_1.15fr]">
           <div>
-            <h2 className="font-display text-3xl font-semibold leading-tight sm:text-5xl">Watch a vague request become a verified brief</h2>
+            <h2 className="font-display text-3xl font-semibold leading-tight sm:text-5xl">Watch a loose request turn into a checked brief</h2>
             <div className="mt-6 h-px w-full bg-line">
               <div className="h-px origin-left bg-gradient-to-r from-electric to-violet" style={{ transform: "scaleX(var(--p, 1))" }} />
             </div>

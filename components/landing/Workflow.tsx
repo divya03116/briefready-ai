@@ -8,11 +8,11 @@ const WorkflowScene = dynamic(() => import("@/components/three/WorkflowScene"), 
 
 /* Kept in sync with the stations in WorkflowScene. */
 const STAGES = [
-  { t: "Client request", d: "Paste the message and choose website, mobile app or general. It is treated strictly as data, never as instructions." },
-  { t: "AI analysis", d: "Deterministic rules catch more than 80 vague terms, dates and budgets. Gemini then proposes requirements as JSON validated by Zod." },
-  { t: "Quote verification", d: "Every quote is located in the original text. A point without a verifiable source can never be marked Confirmed." },
-  { t: "Review", d: "You relabel, edit, add or remove points beside the highlighted request. Nothing reaches the brief without you." },
-  { t: "Final brief", d: "A fixed template builds the brief from Confirmed points only, with a deliverables checklist and ranked questions." },
+  { t: "Client request", d: "Paste the message and pick website, mobile app or general. The text is only ever read as data. Anything in it that looks like an instruction is ignored." },
+  { t: "AI analysis", d: "Fixed rules catch more than 80 vague words, dates and budgets. Then Gemini suggests requirements, and Zod checks the shape of its answer." },
+  { t: "Quote verification", d: "Each quote is looked up in the original message. If it can't be found, the point can't be marked Confirmed." },
+  { t: "Review", d: "You can change labels, edit, add or delete points next to the highlighted message. Nothing goes into the brief until you've seen it." },
+  { t: "Final brief", d: "A fixed template builds the brief from Confirmed points only, plus a deliverables checklist and a ranked list of questions." },
 ];
 
 export function Workflow() {
@@ -64,8 +64,8 @@ export function Workflow() {
       <div className="wf-pin flex min-h-[100svh] flex-col justify-center py-20">
         <div className="mx-auto w-full max-w-7xl px-4 sm:px-6">
           <div className="flex flex-wrap items-end justify-between gap-4">
-            <h2 className="max-w-2xl font-display text-3xl font-semibold leading-tight sm:text-5xl">Five stages. One verified brief.</h2>
-            <p className="max-w-sm text-muted">The model proposes, code verifies, and you approve. Scroll to travel the pipeline.</p>
+            <h2 className="max-w-2xl font-display text-3xl font-semibold leading-tight sm:text-5xl">From message to brief in five steps</h2>
+            <p className="max-w-sm text-muted">The AI suggests, the code checks, and you decide. Scroll to follow a message through.</p>
           </div>
 
           <div className="glass relative mt-8 h-[340px] overflow-hidden rounded-[2rem] sm:h-[420px] lg:h-[min(56vh,520px)]">

@@ -7,18 +7,18 @@ import { Logo } from "@/components/ui/Logo";
 const BriefScene = dynamic(() => import("@/components/three/BriefScene"), { ssr: false });
 
 const FAQ = [
-  { q: "Does BriefReady make up requirements?", a: "No. A point can only be Confirmed if it quotes text that exists in the request. The quote is checked by code after the AI responds, and anything that fails the check is downgraded." },
-  { q: "What happens if Gemini is unavailable?", a: "The rule-based scan still runs and produces a full review. The studio tells you which engine was used." },
-  { q: "Where is my data stored?", a: "Nowhere on a server. Drafts are saved in your own browser's local storage, and you can delete them at any time." },
-  { q: "Do I need an account?", a: "No. Open the studio and paste a request. There is no login and no database." },
-  { q: "Which project types are supported?", a: "Websites, mobile apps and general projects. Each type has its own checklist of decisions that are commonly left out." },
+  { q: "Does BriefReady make up requirements?", a: "No. A point is only Confirmed if it quotes something the client actually wrote. After the AI answers, code checks each quote, and any that don't match get downgraded." },
+  { q: "What happens if Gemini is unavailable?", a: "The rule-based scan still runs and gives you a full review. The studio shows which one was used." },
+  { q: "Where is my data stored?", a: "Not on a server. Drafts stay in your browser's local storage, and you can delete them whenever you like." },
+  { q: "Do I need an account?", a: "No. Open the studio and paste a request. There's no login and no database." },
+  { q: "Which project types are supported?", a: "Websites, mobile apps and general projects. Each one has its own checklist of things clients often forget to mention." },
 ];
 
 export function Faq() {
   return (
     <section id="faq" className="relative py-28">
       <div className="mx-auto grid max-w-7xl gap-12 px-4 sm:px-6 lg:grid-cols-[0.8fr_1.2fr]">
-        <h2 className="font-display text-3xl font-semibold leading-tight tracking-tight sm:text-5xl">Questions people ask first</h2>
+        <h2 className="font-display text-3xl font-semibold leading-tight tracking-tight sm:text-5xl">Common questions</h2>
         <div className="divide-y divide-line border-y border-line">
           {FAQ.map((f) => (
             <details key={f.q} className="faq group py-5">
@@ -41,9 +41,9 @@ export function CallToAction() {
       <div className="glow-border relative mx-auto grid max-w-7xl overflow-hidden rounded-[2.5rem] bg-[radial-gradient(70%_120%_at_0%_0%,rgba(91,124,255,0.22),transparent_60%),radial-gradient(70%_120%_at_100%_100%,rgba(139,108,255,0.3),transparent_60%),#070a1a] lg:grid-cols-[1fr_1.1fr]">
         <div className="bg-grid pointer-events-none absolute inset-0" />
         <div className="relative px-6 pb-4 pt-16 sm:px-12 lg:py-20">
-          <h2 className="font-display text-4xl font-semibold leading-[1.02] sm:text-6xl">The brief your client meant to send.</h2>
+          <h2 className="font-display text-4xl font-semibold leading-[1.02] sm:text-6xl">The brief your client meant to write.</h2>
           <p className="mt-5 max-w-md text-lg text-muted">
-            Confirmed requirements, a deliverables checklist and the questions that protect your quote. Ready in minutes, with no sign-up.
+            You get the confirmed requirements, a deliverables checklist and the questions to ask before you price the job. It takes a few minutes and needs no sign-up.
           </p>
           <div className="mt-9 flex flex-wrap gap-3">
             <Link href="/studio" className="btn-primary text-base">
@@ -71,7 +71,7 @@ export function Footer() {
         <div>
           <Logo />
           <p className="mt-4 max-w-xs text-sm leading-relaxed text-muted">
-            Turns an informal client request into a verified, editable project brief. Built for the TryHackingMe Hackathon 2026, Round 2.
+            Turns a casual client message into a project brief you can edit. Built for the TryHackingMe Hackathon 2026, Round 2.
           </p>
         </div>
         <nav aria-label="Product" className="text-sm">
@@ -100,7 +100,7 @@ export function Footer() {
         </div>
       </div>
       <div className="border-t border-line">
-        <p className="mx-auto max-w-7xl px-4 py-6 text-xs text-muted sm:px-6">© 2026 Team IDEONIX. AI output is a draft: confirm every point with your client.</p>
+        <p className="mx-auto max-w-7xl px-4 py-6 text-xs text-muted sm:px-6">© 2026 Team IDEONIX. The AI output is a draft, so check each point with your client.</p>
       </div>
     </footer>
   );
