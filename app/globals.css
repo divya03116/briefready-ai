@@ -376,3 +376,94 @@ h1.font-display,
 h2.font-display {
   letter-spacing: -0.045em;
 }
+
+/* =====================================================================
+   Portals and sign-in: warm ivory, charcoal and a bright yellow accent.
+   Re-pointing the design tokens inside `.portal` lets the existing studio
+   components (review cards, brief editor, questions) work unchanged.
+   ===================================================================== */
+.portal {
+  --color-ink: #f7f2e8;
+  --color-ink-2: #efe8d9;
+  --color-panel: #ffffff;
+  --color-line: rgb(28 27 25 / 0.12);
+  --color-fg: #1c1b19;
+  --color-muted: #6a655a;
+  --color-electric: #1c1b19;
+  --color-violet: #8a6a00;
+  --color-cyan: #2f7d63;
+  --color-ok: #2f7d63;
+  --color-warn: #b97a00;
+  --color-miss: #c2453d;
+  --color-accent: #f5c518;
+  --color-accent-2: #ffe27a;
+  --font-display: var(--font-bricolage), var(--font-geist), ui-sans-serif, system-ui, sans-serif;
+  color-scheme: light;
+  background: var(--color-ink);
+  color: var(--color-fg);
+}
+.portal ::selection { background: rgb(245 197 24 / 0.5); }
+.portal :focus-visible { outline: 2px solid #1c1b19; outline-offset: 2px; }
+.portal .bg-aurora { background: var(--color-ink); }
+.portal .glass {
+  background: #ffffff;
+  border: 1px solid var(--color-line);
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  box-shadow: 0 1px 0 rgb(28 27 25 / 0.04), 0 12px 32px -18px rgb(60 45 10 / 0.25);
+}
+.portal .glow-border::before { display: none; }
+.portal .btn-primary {
+  color: #1c1b19;
+  background: var(--color-accent);
+  box-shadow: 0 0 0 1px rgb(28 27 25 / 0.85), 0 3px 0 rgb(28 27 25 / 0.85);
+}
+.portal .btn-primary:hover { background: var(--color-accent-2); transform: translateY(-1px); box-shadow: 0 0 0 1px #1c1b19, 0 5px 0 #1c1b19; }
+.portal .btn-primary:active { transform: translateY(1px); box-shadow: 0 0 0 1px #1c1b19, 0 1px 0 #1c1b19; }
+.portal .btn-ghost { color: var(--color-fg); border-color: var(--color-line); background: #fff; }
+.portal .btn-ghost:hover { background: #fbf8f1; border-color: rgb(28 27 25 / 0.3); }
+.portal .field { background: #fff; color: var(--color-fg); border-color: rgb(28 27 25 / 0.2); }
+.portal .field:focus { border-color: #1c1b19; box-shadow: 0 0 0 3px rgb(245 197 24 / 0.55); }
+.portal .field::placeholder { color: #9a9486; }
+.portal .text-gradient { background: none; color: var(--color-fg); }
+.portal .chip-confirmed { color: #1f6a4e; background: rgb(47 125 99 / 0.12); border-color: rgb(47 125 99 / 0.4); }
+.portal .chip-unclear { color: #8a5a00; background: rgb(245 197 24 / 0.22); border-color: rgb(185 122 0 / 0.45); }
+.portal .chip-missing { color: #9c2f28; background: rgb(194 69 61 / 0.1); border-color: rgb(194 69 61 / 0.4); }
+.portal .chip-neutral { color: #3d3a33; background: rgb(28 27 25 / 0.06); border-color: rgb(28 27 25 / 0.2); }
+.portal .hl-confirmed { background: rgb(47 125 99 / 0.2); box-shadow: inset 0 -2px 0 rgb(47 125 99 / 0.7); }
+.portal .hl-unclear { background: rgb(245 197 24 / 0.4); box-shadow: inset 0 -2px 0 rgb(185 122 0 / 0.8); }
+.portal .hl-selected { background: rgb(245 197 24 / 0.7); box-shadow: 0 0 0 2px #1c1b19; }
+.portal .brief-editor .ProseMirror,
+.portal .brief-view { color: #35322b; }
+.portal .brief-editor .ProseMirror h1, .portal .brief-view h1 { color: #1c1b19; }
+.portal .brief-editor .ProseMirror h2, .portal .brief-view h2 { color: #6b5200; }
+.portal .brief-editor .ProseMirror strong, .portal .brief-view strong { color: #1c1b19; }
+.portal .brief-editor .ProseMirror blockquote, .portal .brief-view blockquote { border-left-color: #1c1b19; background: rgb(28 27 25 / 0.04); }
+.portal .brief-editor .ProseMirror mark, .portal .brief-view mark { background: rgb(245 197 24 / 0.55); color: #1c1b19; }
+.portal .text-white { color: #1c1b19; }
+.portal .bg-electric .text-white, .portal .bg-electric.text-white, .portal .bg-violet.text-white { color: #fff; }
+.portal .bg-ink\/80, .portal .bg-ink\/75 { background-color: rgb(247 242 232 / 0.9); }
+.portal select.field { appearance: auto; }
+
+/* Read-only brief rendering (client side) */
+.brief-view { line-height: 1.7; }
+.brief-view h1 { font-family: var(--font-display); font-size: 1.6rem; font-weight: 600; line-height: 1.25; margin: 0 0 0.6rem; }
+.brief-view h2 { font-family: var(--font-display); font-size: 1rem; font-weight: 600; margin: 1.6rem 0 0.5rem; }
+.brief-view h3 { font-weight: 600; margin: 1rem 0 0.4rem; }
+.brief-view p { margin: 0.35rem 0; }
+.brief-view ul { list-style: disc; padding-left: 1.3rem; margin: 0.4rem 0; }
+.brief-view ol { list-style: decimal; padding-left: 1.3rem; margin: 0.4rem 0; }
+.brief-view ul.tasks { list-style: none; padding-left: 0.2rem; }
+.brief-view blockquote { border-left: 3px solid; border-radius: 0 0.5rem 0.5rem 0; padding: 0.4rem 0.9rem; margin: 0.7rem 0; }
+.brief-view mark { border-radius: 0.2rem; padding: 0 0.2rem; }
+
+@keyframes portal-pulse { 0%, 100% { transform: scale(1); box-shadow: 0 0 0 1px #1c1b19, 0 3px 0 #1c1b19, 0 0 0 0 rgb(245 197 24 / 0.6); } 50% { transform: scale(1.03); box-shadow: 0 0 0 1px #1c1b19, 0 3px 0 #1c1b19, 0 0 0 10px rgb(245 197 24 / 0); } }
+.portal .btn-pulse { animation: portal-pulse 2.4s ease-in-out infinite; }
+@media (prefers-reduced-motion: reduce) { .portal .btn-pulse { animation: none; } }
+.skeleton { background: linear-gradient(90deg, rgb(28 27 25 / 0.06), rgb(28 27 25 / 0.12), rgb(28 27 25 / 0.06)); background-size: 200% 100%; animation: skel 1.4s linear infinite; border-radius: 0.6rem; }
+@keyframes skel { from { background-position: 200% 0; } to { background-position: -200% 0; } }
+@media (prefers-reduced-motion: reduce) { .skeleton { animation: none; } }
+
+/* Dark surfaces inside the ivory portals keep white text. */
+.portal .on-dark, .portal .on-dark .text-white { color: #fff; }
+.portal .on-dark .hover\:text-white:hover { color: #fff; }

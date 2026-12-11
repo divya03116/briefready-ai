@@ -71,13 +71,14 @@ export function Footer() {
         <div>
           <Logo />
           <p className="mt-4 max-w-xs text-sm leading-relaxed text-muted">
-            Turns a casual client message into a project brief you can edit. Built for the TryHackingMe Hackathon 2026, Round 2.
+            Turns a casual client message into a project brief that client and freelancer both approve.
           </p>
         </div>
         <nav aria-label="Product" className="text-sm">
           <p className="font-medium text-fg">Product</p>
           <ul className="mt-4 space-y-2 text-muted">
-            <li><Link className="hover:text-fg" href="/studio">Studio</Link></li>
+            <li><Link className="hover:text-fg" href="/login">Sign in</Link></li>
+            <li><Link className="hover:text-fg" href="/studio">Free studio</Link></li>
             <li><Link className="hover:text-fg" href="/studio?sample=bakery">Bakery example</Link></li>
             <li><a className="hover:text-fg" href="#features">Features</a></li>
           </ul>

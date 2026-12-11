@@ -35,7 +35,7 @@ export function Hero() {
             transition={{ delay, duration: 0.6 }}
             className="mb-6 inline-flex items-center gap-2 rounded-full border border-line bg-ink/50 px-3 py-1 font-mono text-[11px] text-muted backdrop-blur"
           >
-            <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-ok" /> Team IDEONIX, TryHackingMe Hackathon 2026
+            <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-ok" /> Client briefs, checked and agreed before work starts
           </motion.p>
           <h1 className="font-display max-w-[14ch] text-[clamp(2.6rem,6.6vw,6.2rem)] font-semibold leading-[0.95] tracking-[-0.05em] text-fg">
             {LINES.map((l, i) => (

@@ -38,8 +38,9 @@ export function Nav() {
           ))}
         </div>
         <div className="flex items-center gap-2">
-          <Link href="/studio" className="btn-primary whitespace-nowrap !px-4 !py-2 text-sm">
-            <span className="hidden sm:inline">Open studio</span><span className="sm:hidden">Studio</span> <ArrowUpRight size={16} />
+          <Link href="/login" className="hidden rounded-full px-3 py-1.5 text-sm text-muted transition hover:bg-fg/5 hover:text-fg sm:block">Sign in</Link>
+          <Link href="/login" className="btn-primary whitespace-nowrap !px-4 !py-2 text-sm">
+            <span className="hidden sm:inline">Try the demo</span><span className="sm:hidden">Demo</span> <ArrowUpRight size={16} />
           </Link>
           <button className="btn-ghost !p-2 lg:hidden" aria-label={open ? "Close menu" : "Open menu"} aria-expanded={open} onClick={() => setOpen((o) => !o)}>
             {open ? <X size={18} /> : <Menu size={18} />}

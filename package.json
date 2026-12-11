@@ -2,7 +2,7 @@
   "name": "briefready",
   "private": true,
   "version": "0.2.0",
-  "description": "BriefReady by Team Ideonix: paste a vague client request, get an honest draft brief with Confirmed / Unclear / Missing points, quoted sources and ranked client questions.",
+  "description": "BriefReady: client and freelancer portals that turn a vague client request into a verified, approved project brief.",
   "scripts": {
     "dev": "next dev",
     "build": "next build",

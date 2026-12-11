@@ -24,9 +24,11 @@ interface Props {
   error: string | null;
   onChange: (patch: { request?: string; projectType?: ProjectType; mask?: boolean }) => void;
   onAnalyze: () => void;
+  /** Inside the freelancer workspace the privacy note describes saved projects instead of browser-only drafts. */
+  portal?: boolean;
 }
 
-export function PasteStep({ request, projectType, mask, loading, error, onChange, onAnalyze }: Props) {
+export function PasteStep({ request, projectType, mask, loading, error, onChange, onAnalyze, portal }: Props) {
   const [stage, setStage] = useState(0);
   useEffect(() => {
     if (!loading) return setStage(0);
@@ -152,7 +154,11 @@ export function PasteStep({ request, projectType, mask, loading, error, onChange
             <ShieldCheck size={17} className="text-ok" /> Privacy
           </div>
           <ul className="mt-2 list-disc space-y-1 pl-5">
-            <li>No account or database is required. Drafts are stored only in this browser.</li>
+            {portal ? (
+              <li>The analysis is saved to a project only when you choose to create one.</li>
+            ) : (
+              <li>No account or database is required. Drafts are stored only in this browser.</li>
+            )}
             <li>Only the request text is sent for analysis, and it is treated strictly as data.</li>
             <li>Nothing is sent to your client unless you choose to share it.</li>
           </ul>
