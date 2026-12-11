@@ -1,0 +1,133 @@
+"use client";
+import dynamic from "next/dynamic";
+import { useEffect, useRef, useState } from "react";
+import { gsap } from "gsap";
+import { ScrollTrigger } from "gsap/ScrollTrigger";
+
+const ProcessingScene = dynamic(() => import("@/components/three/ProcessingScene"), { ssr: false });
+
+/* The bakery request, phrase by phrase, with the verdict each phrase earns. */
+const PARTS: { t: string; k?: "c" | "u"; note?: string }[] = [
+  { t: "Hi, we need a " },
+  { t: "modern", k: "u", note: "Which visual references?" },
+  { t: " " },
+  { t: "website for our bakery", k: "c", note: "Project type confirmed" },
+  { t: " " },
+  { t: "quickly", k: "u", note: "No launch date given" },
+  { t: ". It should " },
+  { t: "show our menu", k: "c", note: "Menu section" },
+  { t: " and " },
+  { t: "have a contact form", k: "c", note: "Contact form" },
+  { t: ". " },
+  { t: "We'll send photos", k: "c", note: "Client supplies photos" },
+  { t: ". Budget " },
+  { t: "around 15k", k: "u", note: "Currency and scope unclear" },
+  { t: "." },
+];
+
+const CHAPTERS = [
+  { title: "Every phrase is read.", body: "The message is split into phrases. Nothing is summarised away and nothing is invented." },
+  { title: "Every quote is verified.", body: "Each phrase the model cites must exist, word for word, in the original message." },
+  { title: "Stated facts are Confirmed. Vague words are Unclear.", body: "“Show our menu” is a requirement. “Quickly” and “around 15k” become questions." },
+  { title: "Silence is Missing.", body: "Pages, hosting, revisions and support were never mentioned. These are the decisions that cause disputes later." },
+];
+
+export function Story() {
+  const root = useRef<HTMLElement>(null);
+  const progress = useRef(0);
+  const [auto, setAuto] = useState(false);
+
+  useEffect(() => {
+    const el = root.current;
+    if (!el) return;
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      el.dataset.stage = "3";
+      progress.current = 1;
+      return;
+    }
+    gsap.registerPlugin(ScrollTrigger);
+    const ctx = gsap.context(() => {
+      const mm = gsap.matchMedia();
+      mm.add("(min-width: 900px)", () => {
+        setAuto(false);
+        ScrollTrigger.create({
+          trigger: el,
+          start: "top top",
+          end: "+=2600",
+          pin: ".story-pin",
+          scrub: 0.6,
+          onUpdate: (self) => {
+            progress.current = self.progress;
+            el.dataset.stage = String(Math.min(3, Math.floor(self.progress * 4)));
+            el.style.setProperty("--p", self.progress.toFixed(3));
+          },
+        });
+      });
+      mm.add("(max-width: 899px)", () => {
+        el.dataset.stage = "3";
+        setAuto(true);
+      });
+    }, el);
+    return () => ctx.revert();
+  }, []);
+
+  return (
+    <section id="story" ref={root} data-stage="0" className="relative">
+      <div className="story-pin flex min-h-[100svh] items-center py-20">
+        <div className="mx-auto grid w-full max-w-7xl items-center gap-10 px-4 sm:px-6 lg:grid-cols-[0.85fr_1.15fr]">
+          <div>
+            <h2 className="font-display text-3xl font-semibold leading-tight sm:text-5xl">Watch a vague request become a verified brief</h2>
+            <div className="mt-6 h-px w-full bg-line">
+              <div className="h-px origin-left bg-gradient-to-r from-electric to-violet" style={{ transform: "scaleX(var(--p, 1))" }} />
+            </div>
+            <figure className="glass mt-6 rounded-2xl p-5">
+              <figcaption className="flex justify-between text-xs text-muted">
+                <span>Message from client</span>
+                <span className="font-mono">09:42</span>
+              </figcaption>
+              <p className="mt-3 text-[15px] leading-[1.85] text-fg">
+                {PARTS.map((p, i) =>
+                  p.k ? (
+                    <span key={i} className={`story-hl story-${p.k} rounded px-0.5`} title={p.note}>
+                      {p.t}
+                    </span>
+                  ) : (
+                    <span key={i}>{p.t}</span>
+                  )
+                )}
+              </p>
+            </figure>
+            <ol className="mt-6 space-y-4">
+              {CHAPTERS.map((c, i) => (
+                <li key={c.title} className="story-step" data-step={i}>
+                  <p className="text-[15px] leading-relaxed text-muted">
+                    <strong className="font-semibold text-fg">{c.title}</strong> {c.body}
+                  </p>
+                </li>
+              ))}
+            </ol>
+          </div>
+
+          <div className="relative h-[380px] sm:h-[460px] lg:h-[min(72vh,620px)]">
+            <div className="absolute inset-0 rounded-[2rem] bg-[radial-gradient(closest-side,rgba(139,108,255,0.14),transparent)]" />
+            <ProcessingScene progress={progress} auto={auto} />
+          </div>
+        </div>
+      </div>
+      <style>{`
+        #story .story-hl { transition: background .5s, box-shadow .5s; }
+        #story[data-stage="0"] .story-hl { background: rgba(160,150,255,.1); }
+        #story[data-stage="2"] .story-c, #story[data-stage="3"] .story-c { background: rgba(52,211,153,.18); box-shadow: inset 0 -2px 0 #34d399; }
+        #story[data-stage="2"] .story-u, #story[data-stage="3"] .story-u { background: rgba(251,191,36,.2); box-shadow: inset 0 -2px 0 #fbbf24; }
+        #story[data-stage="1"] .story-hl { background: rgba(139,108,255,.22); box-shadow: inset 0 -2px 0 #8b6cff; }
+        @media (min-width: 900px) {
+          #story .story-step { transition: opacity .4s; opacity: .35; }
+          #story[data-stage="0"] .story-step[data-step="0"],
+          #story[data-stage="1"] .story-step[data-step="1"],
+          #story[data-stage="2"] .story-step[data-step="2"],
+          #story[data-stage="3"] .story-step[data-step="3"] { opacity: 1; }
+        }
+      `}</style>
+    </section>
+  );
+}
