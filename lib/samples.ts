@@ -32,4 +32,34 @@ export const SAMPLES: Sample[] = [
     type: "general",
     text: "bhai ek logo aur 5 social media posts chahiye for my cafe opening, kuch catchy sa. jaldi chahiye, next week tak ho jaye toh best. price kitna hoga?",
   },
+  {
+    id: "clinic",
+    label: "Clinic booking",
+    type: "website",
+    text: "Good morning. I am a dentist and need a website where patients can book appointments online. It should show our timings, services and a Google Map. Some patients are elderly so keep it very simple. We want WhatsApp reminders also. When can you deliver and how much?",
+  },
+  {
+    id: "restaurant",
+    label: "Food ordering",
+    type: "mobile_app",
+    text: "We have 2 restaurant outlets and want our own ordering app for Android and iOS so we can stop paying commission. Customers browse the menu, order and pay by UPI. Delivery tracking would be nice. Need it before Diwali. Budget is around 2 lakh.",
+  },
+  {
+    id: "portfolio",
+    label: "Photo portfolio",
+    type: "website",
+    text: "Hey! I'm a wedding photographer and my current site looks old. Want a clean, elegant portfolio with galleries, pricing packages and an enquiry form. I have about 200 photos. No rush, but sometime soon.",
+  },
+  {
+    id: "college",
+    label: "College event",
+    type: "website",
+    text: "Our college tech fest is on 20 February. We need an event website with the schedule, registration form for 15 events, sponsors section and online fee payment. Content will be given by the committee later. Budget ₹8,000.",
+  },
+  {
+    id: "redesign",
+    label: "Vague redesign",
+    type: "general",
+    text: "Our website is not working for us. Can you make it better and more modern? Something that brings more customers. We can discuss details later, just send me the quote today.",
+  },
 ];
