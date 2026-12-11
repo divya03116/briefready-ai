@@ -5,7 +5,7 @@ Kirtan Ladani · Divya Akbari · Kavya Kansagara · Dhwani Padaliya
 
 A freelancer pastes a vague project request and gets a draft brief back: what the client **confirmed**, what is **unclear**, what is **missing**, each tied to the client's own words, plus a deliverables checklist and 5–7 ranked questions to send. Everything is editable and copyable. No login, no database.
 
-- **Live app:** `<your Vercel URL>` (open `/studio` to use the tool directly)
+- **Live app:** https://briefready-ai-seven.vercel.app ([open the studio](https://briefready-ai-seven.vercel.app/studio))
 - **Try it in 10 seconds:** open the app, click **Run the bakery example**, then **Review this request** → **Generate brief**.
 
 ---
