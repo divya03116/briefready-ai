@@ -104,6 +104,19 @@ In development, accounts are stored in `./.data` (git-ignored) and sessions use 
 3. Add an Upstash Redis integration (Marketplace) so accounts and projects persist.
 4. Deploy. Open `/login` in a private window and use both demo buttons to check it.
 
+## Deploy without GitHub (Vercel CLI)
+
+You can ship straight from your computer, with no GitHub connection:
+
+```bash
+npm i -g vercel
+vercel login
+npm run deploy:link   # once: pick the existing project (briefready-ai)
+npm run deploy        # builds on Vercel and publishes to production
+```
+
+To connect Vercel to GitHub later (so every push to `main` deploys), open the project in Vercel, go to **Settings → Git → Connect Git Repository** and choose `divya03116/briefready-ai`. If the repository is not listed, install the Vercel GitHub app at https://github.com/apps/vercel and grant it access to that repository.
+
 ## Project layout
 
 ```

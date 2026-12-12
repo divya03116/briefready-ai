@@ -8,7 +8,9 @@
     "build": "next build",
     "start": "next start",
     "lint": "tsc --noEmit",
-    "test": "vitest run"
+    "test": "vitest run",
+    "deploy": "vercel deploy --prod",
+    "deploy:link": "vercel link"
   },
   "dependencies": {
     "@google/genai": "^1.52.0",
