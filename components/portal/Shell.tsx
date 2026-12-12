@@ -95,7 +95,7 @@ export function Shell({ role, children }: { role: Role; children: ReactNode }) {
   const { user, storage } = usePortal();
   const router = useRouter();
   const reduce = useReducedMotion();
-  const dark = role === "freelancer";
+  const dark = false; // both portals use light sidebars
   const items = useNav(role);
   const [collapsed, setCollapsed] = useState(false);
   const [drawer, setDrawer] = useState(false);
@@ -113,7 +113,7 @@ export function Shell({ role, children }: { role: Role; children: ReactNode }) {
     router.refresh();
   };
 
-  const sidebarClass = dark ? "on-dark bg-[#1c1b19] text-white" : "bg-white border-r border-line";
+  const sidebarClass = role === "freelancer" ? "bg-[#fbf6e8] border-r border-line" : "bg-white border-r border-line";
   const account = (
     <div className={`mt-auto border-t pt-4 ${dark ? "border-white/10" : "border-line"}`}>
       <div className={`flex items-center gap-3 ${collapsed ? "justify-center" : ""}`}>

@@ -11,7 +11,7 @@ const STATUS: Record<QuestionDoc["status"], { label: string; cls: string }> = {
   draft: { label: "Draft", cls: "bg-fg/8 text-muted" },
   sent: { label: "Waiting for client", cls: "bg-[#f5c518]/40 text-[#6b5200]" },
   answered: { label: "Answered", cls: "bg-ok/15 text-[#1f6a4e]" },
-  resolved: { label: "Resolved", cls: "bg-fg text-white" },
+  resolved: { label: "Resolved", cls: "bg-ok/20 text-[#1f6a4e]" },
 };
 
 export function QuestionRow({ project, q, showProject }: { project: ProjectDoc; q: QuestionDoc; showProject?: boolean }) {

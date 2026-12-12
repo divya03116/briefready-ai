@@ -467,3 +467,61 @@ h2.font-display {
 /* Dark surfaces inside the ivory portals keep white text. */
 .portal .on-dark, .portal .on-dark .text-white { color: #fff; }
 .portal .on-dark .hover\:text-white:hover { color: #fff; }
+
+/* ---- Light-theme motion. All of it is off for visitors who prefer reduced motion. ---- */
+@keyframes br-float { 0%, 100% { transform: translateY(0) rotate(0deg); } 50% { transform: translateY(-9px) rotate(0.4deg); } }
+@keyframes br-drift { 0%, 100% { transform: translate3d(0, 0, 0) scale(1); } 50% { transform: translate3d(40px, -28px, 0) scale(1.12); } }
+@keyframes br-sweep { from { transform: translateX(-130%) skewX(-18deg); } to { transform: translateX(260%) skewX(-18deg); } }
+@keyframes br-flow { from { background-position: 0 0; } to { background-position: 28px 0; } }
+@keyframes br-dot { 0%, 100% { box-shadow: 0 0 0 0 rgb(245 197 24 / 0.55); } 70% { box-shadow: 0 0 0 7px rgb(245 197 24 / 0); } }
+@keyframes br-rise { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+@keyframes br-slide { from { opacity: 0; transform: translateX(-12px); } to { opacity: 1; transform: none; } }
+
+.br-float { animation: br-float 6s ease-in-out infinite; }
+.br-float-slow { animation: br-float 8.5s ease-in-out infinite reverse; }
+.br-drift { animation: br-drift 16s ease-in-out infinite; }
+.br-rise { animation: br-rise 0.5s cubic-bezier(0.22, 1, 0.36, 1) both; }
+.br-slide { animation: br-slide 0.45s cubic-bezier(0.22, 1, 0.36, 1) both; }
+
+/* Soft ambient colour behind the portals */
+.portal::before, .portal::after { content: ""; position: fixed; z-index: -1; pointer-events: none; border-radius: 9999px; filter: blur(70px); opacity: 0.5; }
+.portal::before { width: 360px; height: 360px; right: -90px; top: 18%; background: rgb(245 197 24 / 0.22); animation: br-drift 18s ease-in-out infinite; }
+.portal::after { width: 320px; height: 320px; left: 30%; bottom: -120px; background: rgb(47 125 99 / 0.14); animation: br-drift 22s ease-in-out infinite reverse; }
+.portal { isolation: isolate; }
+
+/* Cards lift on hover */
+.portal .glass { transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.25s ease, border-color 0.2s; }
+@media (hover: hover) { .portal .glass:hover { box-shadow: 0 10px 28px -14px rgb(28 27 25 / 0.28); border-color: rgb(28 27 25 / 0.22); } }
+
+/* Light sweep across yellow buttons */
+.portal .btn-primary, .btn-primary { position: relative; overflow: hidden; isolation: isolate; }
+.portal .btn-primary::after { content: ""; position: absolute; inset: -2px auto -2px 0; width: 40%; background: linear-gradient(90deg, transparent, rgb(255 255 255 / 0.55), transparent); transform: translateX(-130%) skewX(-18deg); pointer-events: none; z-index: -1; }
+.portal .btn-primary:hover::after, .portal .btn-pulse::after { animation: br-sweep 0.9s ease; }
+.portal .btn-pulse::after { animation: br-sweep 3.2s ease-in-out 1s infinite; }
+
+/* Progress: flowing stripes on the fill */
+.portal [role="progressbar"] .bg-\[var\(--color-accent\)\] { background-image: repeating-linear-gradient(115deg, rgb(255 255 255 / 0.32) 0 8px, transparent 8px 16px); background-size: 28px 100%; animation: br-flow 1.4s linear infinite; }
+
+/* Sidebar items: icon nudge and gentle entrance */
+.portal nav a { transition: transform 0.2s ease, background 0.2s, color 0.2s; }
+@media (hover: hover) { .portal nav a:hover { transform: translateX(3px); } }
+.portal aside nav a { animation: br-slide 0.45s cubic-bezier(0.22, 1, 0.36, 1) both; }
+.portal aside nav a:nth-child(1), .portal aside li:nth-child(1) a { animation-delay: 0.04s; }
+.portal aside li:nth-child(2) a { animation-delay: 0.08s; }
+.portal aside li:nth-child(3) a { animation-delay: 0.12s; }
+.portal aside li:nth-child(4) a { animation-delay: 0.16s; }
+.portal aside li:nth-child(5) a { animation-delay: 0.2s; }
+.portal aside li:nth-child(6) a { animation-delay: 0.24s; }
+.portal aside li:nth-child(7) a { animation-delay: 0.28s; }
+.portal aside li:nth-child(8) a { animation-delay: 0.32s; }
+.portal aside li:nth-child(9) a { animation-delay: 0.36s; }
+
+/* Attention dots pulse gently */
+.portal .bg-miss.rounded-full { animation: br-dot 2.4s ease-out infinite; }
+
+@media (prefers-reduced-motion: reduce) {
+  .br-float, .br-float-slow, .br-drift, .br-rise, .br-slide, .portal::before, .portal::after,
+  .portal .btn-primary::after, .portal .btn-pulse::after, .portal aside nav a, .portal .bg-miss.rounded-full,
+  .portal [role="progressbar"] .bg-\[var\(--color-accent\)\] { animation: none !important; }
+  .portal nav a:hover { transform: none; }
+}

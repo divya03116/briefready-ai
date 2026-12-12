@@ -121,12 +121,12 @@ export function LoginView() {
               disabled={busy !== null}
               whileHover={{ y: -2 }}
               whileTap={{ scale: 0.98 }}
-              className={`group rounded-xl border-[1.5px] border-[#1c1b19] p-3.5 text-left transition-colors disabled:opacity-60 ${d.role === "client" ? "bg-[var(--color-accent)] hover:bg-[var(--color-accent-2)]" : "bg-[#1c1b19] text-white hover:bg-[#2b2a27]"}`}
+              className={`group rounded-xl border-[1.5px] border-[#1c1b19] p-3.5 text-left transition-colors disabled:opacity-60 ${d.role === "client" ? "bg-[var(--color-accent)] hover:bg-[var(--color-accent-2)]" : "bg-white hover:bg-[#fff3c4]"}`}
             >
               <span className="flex items-center gap-2 font-semibold">
                 {busy === d.role ? <Loader2 size={18} className="animate-spin" /> : <d.icon size={18} />} {d.label}
               </span>
-              <span className={`mt-1 block text-xs ${d.role === "client" ? "text-[#1c1b19]/70" : "text-white/65"}`}>{d.note}</span>
+              <span className={`mt-1 block text-xs ${d.role === "client" ? "text-[#1c1b19]/70" : "text-[#1c1b19]/70"}`}>{d.note}</span>
             </motion.button>
           ))}
         </div>

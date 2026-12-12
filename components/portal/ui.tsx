@@ -1,7 +1,7 @@
 "use client";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { X } from "lucide-react";
-import { useEffect, type ReactNode } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import { statusLabel, type ProjectStatus, type Role } from "@/lib/portal/types";
 
 export function PageHeader({ title, subtitle, action, eyebrow }: { title: string; subtitle?: string; action?: ReactNode; eyebrow?: string }) {
@@ -21,6 +21,22 @@ export function Card({ children, className = "", as: Tag = "div" }: { children: 
   return <Tag className={`glass rounded-2xl p-4 sm:p-5 ${className}`}>{children}</Tag>;
 }
 
+/** Counts a number up from zero on first show. Non-numbers and reduced-motion users get the value as is. */
+function CountUp({ value }: { value: ReactNode }) {
+  const reduce = useReducedMotion();
+  const target = typeof value === "number" ? value : null;
+  // Start from the real value so the server and browser render the same thing; the count-up begins after mount.
+  const [n, setN] = useState(target);
+  useEffect(() => {
+    if (target === null || reduce) { setN(target); return; }
+    let raf = 0; const t0 = performance.now(); const dur = 700;
+    const tick = (t: number) => { const p = Math.min(1, (t - t0) / dur); setN(Math.round(target * (1 - Math.pow(1 - p, 3)))); if (p < 1) raf = requestAnimationFrame(tick); };
+    raf = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(raf);
+  }, [target, reduce]);
+  return <>{target === null ? value : n}</>;
+}
+
 export function Stat({ label, value, hint, tone = "plain", i = 0 }: { label: string; value: ReactNode; hint?: string; tone?: "plain" | "accent" | "ok" | "warn"; i?: number }) {
   const reduce = useReducedMotion();
   const bar = { plain: "bg-fg/20", accent: "bg-[var(--color-accent)]", ok: "bg-ok", warn: "bg-warn" }[tone];
@@ -34,7 +50,7 @@ export function Stat({ label, value, hint, tone = "plain", i = 0 }: { label: str
     >
       <span className={`absolute inset-x-0 top-0 h-1 ${bar}`} />
       <p className="text-[13px] font-medium text-muted">{label}</p>
-      <p className="mt-2 font-display text-4xl font-semibold tabular-nums">{value}</p>
+      <p className="mt-2 font-display text-4xl font-semibold tabular-nums"><CountUp value={value} /></p>
       {hint && <p className="mt-1 text-xs text-muted">{hint}</p>}
     </motion.div>
   );
@@ -47,7 +63,7 @@ const STATUS_STYLE: Record<ProjectStatus, string> = {
   changes_requested: "bg-miss/10 text-[#9c2f28] border-miss/40",
   approved: "bg-ok/12 text-[#1f6a4e] border-ok/40",
   in_progress: "bg-ok/12 text-[#1f6a4e] border-ok/40",
-  completed: "bg-fg text-white border-fg",
+  completed: "bg-ok/20 text-[#1f6a4e] border-ok/50",
 };
 
 export function StatusBadge({ status, role }: { status: ProjectStatus; role: Role }) {
