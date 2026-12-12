@@ -1,4 +1,5 @@
 "use client";
+import { Magnetic } from "@/components/fx/Tilt";
 import Link from "next/link";
 import { motion, useReducedMotion } from "framer-motion";
 import { ArrowRight, Check, Inbox, PenLine, Sparkles } from "lucide-react";
@@ -50,7 +51,7 @@ export default function FreelancerDashboard() {
         subtitle="Turn messy requests into briefs both sides agree on."
         action={
           <motion.div animate={reduce ? undefined : { y: [0, -3, 0] }} transition={{ duration: 2.4, repeat: Infinity, ease: "easeInOut" }}>
-            <Link href="/freelancer/new" className="btn-primary btn-pulse text-base"><Sparkles size={18} /> Create New Brief</Link>
+            <Magnetic><Link href="/freelancer/new" className="btn-primary btn-pulse text-base"><Sparkles size={18} /> Create New Brief</Link></Magnetic>
           </motion.div>
         }
       />

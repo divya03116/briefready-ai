@@ -1,6 +1,7 @@
 "use client";
 import Link from "next/link";
 import { AnimatePresence, motion, useReducedMotion as useFramerReducedMotion } from "framer-motion";
+import { Tilt } from "@/components/fx/Tilt";
 import { Check, HelpCircle, Sparkles } from "lucide-react";
 import { useEffect, useState, type ReactNode } from "react";
 
@@ -35,12 +36,14 @@ function Art() {
 
   return (
     <div className="relative mx-auto mt-10 w-full max-w-md" aria-hidden>
+      <Tilt max={6} className="rounded-2xl">
       <motion.div animate={reduce ? undefined : { y: [0, -6, 0] }} transition={{ duration: 6, repeat: Infinity, ease: "easeInOut" }} className="rounded-2xl border border-[#1c1b19] bg-white p-4 shadow-[6px_6px_0_#1c1b19]">
         <p className="text-xs font-medium text-muted">Message from client · 09:42</p>
         <p className="mt-2 text-[15px] leading-[1.8]">
           Hi, we need a {hl(stage >= 1, "warn", "modern")} {hl(stage >= 1, "ok", "website for our bakery")} {hl(stage >= 1, "warn", "quickly")}. It should {hl(stage >= 1, "ok", "show our menu")} and {hl(stage >= 1, "ok", "have a contact form")}. Budget {hl(stage >= 1, "warn", "around 15k")}.
         </p>
       </motion.div>
+      </Tilt>
 
       <div className="relative mx-auto my-3 h-8 w-px bg-[#1c1b19]/25">
         <motion.span
@@ -50,6 +53,7 @@ function Art() {
         />
       </div>
 
+      <Tilt max={6} className="rounded-2xl">
       <motion.div animate={reduce ? undefined : { y: [0, 7, 0] }} transition={{ duration: 7.5, repeat: Infinity, ease: "easeInOut", delay: 0.8 }} className="rounded-2xl border-[1.5px] border-[#1c1b19] bg-white p-4 text-[#1c1b19] shadow-[6px_6px_0_var(--color-accent)]">
         <div className="flex items-center justify-between">
           <p className="font-display text-sm font-semibold">Sunrise Bakery website</p>
@@ -73,6 +77,7 @@ function Art() {
           {stage >= 4 || reduce ? <><Check size={14} className="text-ok" /> Ready to send to the client for approval</> : <><HelpCircle size={14} /> 3 questions drafted for the client</>}
         </div>
       </motion.div>
+      </Tilt>
     </div>
   );
 }

@@ -2,6 +2,7 @@
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { X } from "lucide-react";
 import { useEffect, useState, type ReactNode } from "react";
+import { Tilt } from "@/components/fx/Tilt";
 import { statusLabel, type ProjectStatus, type Role } from "@/lib/portal/types";
 
 export function PageHeader({ title, subtitle, action, eyebrow }: { title: string; subtitle?: string; action?: ReactNode; eyebrow?: string }) {
@@ -18,7 +19,20 @@ export function PageHeader({ title, subtitle, action, eyebrow }: { title: string
 }
 
 export function Card({ children, className = "", as: Tag = "div" }: { children: ReactNode; className?: string; as?: "div" | "section" | "article" }) {
-  return <Tag className={`glass rounded-2xl p-4 sm:p-5 ${className}`}>{children}</Tag>;
+  const reduce = useReducedMotion();
+  const M = motion[Tag];
+  // Scroll reveal: cards rise into place as they enter the viewport.
+  return (
+    <M
+      initial={reduce ? false : { opacity: 0, y: 22 }}
+      whileInView={{ opacity: 1, y: 0 }}
+      viewport={{ once: true, margin: "0px 0px -8% 0px" }}
+      transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
+      className={`glass rounded-2xl p-4 sm:p-5 ${className}`}
+    >
+      {children}
+    </M>
+  );
 }
 
 /** Counts a number up from zero on first show. Non-numbers and reduced-motion users get the value as is. */
@@ -41,6 +55,7 @@ export function Stat({ label, value, hint, tone = "plain", i = 0 }: { label: str
   const reduce = useReducedMotion();
   const bar = { plain: "bg-fg/20", accent: "bg-[var(--color-accent)]", ok: "bg-ok", warn: "bg-warn" }[tone];
   return (
+    <Tilt max={5} className="rounded-2xl">
     <motion.div
       initial={reduce ? false : { opacity: 0, y: 14 }}
       animate={{ opacity: 1, y: 0 }}
@@ -53,6 +68,7 @@ export function Stat({ label, value, hint, tone = "plain", i = 0 }: { label: str
       <p className="mt-2 font-display text-4xl font-semibold tabular-nums"><CountUp value={value} /></p>
       {hint && <p className="mt-1 text-xs text-muted">{hint}</p>}
     </motion.div>
+    </Tilt>
   );
 }
 

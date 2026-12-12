@@ -1,4 +1,5 @@
 "use client";
+import { Magnetic } from "@/components/fx/Tilt";
 import Link from "next/link";
 import { ArrowRight, Plus } from "lucide-react";
 import { useMemo } from "react";
@@ -27,7 +28,7 @@ export default function ClientDashboard() {
         eyebrow={user.company ?? "Client portal"}
         title={`Welcome back, ${first}`}
         subtitle={stats.approvals.length || stats.questions ? "A few things are waiting for you." : "You're all caught up. Start a new project whenever you're ready."}
-        action={<Link href="/client/new" className="btn-primary text-base"><Plus size={18} /> Start a New Project</Link>}
+        action={<Magnetic><Link href="/client/new" className="btn-primary text-base"><Plus size={18} /> Start a New Project</Link></Magnetic>}
       />
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         <Stat i={0} label="Total projects" value={stats.total} />
