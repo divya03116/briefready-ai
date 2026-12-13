@@ -4,7 +4,7 @@ BriefReady turns a vague client message into a brief both sides can agree on, an
 
 A freelancer pastes what the client sent. BriefReady sorts it into what was **confirmed**, what is **unclear** and what is **missing**, quotes the client's own words for every point, and drafts the brief, a deliverables checklist and the questions to ask. The client then reviews the brief, answers the questions and approves it. An approved version never changes underneath them.
 
-- **Live site:** https://briefready-ai-seven.vercel.app
+- **Live site:** https://briefready-ai-six.vercel.app
 - **Try it with no sign-up:** open `/login` and choose **Continue as Client** or **Continue as Freelancer**.
 - **Free studio (no account):** `/studio` runs the analysis and brief builder on its own.
 
@@ -65,7 +65,7 @@ On a production deployment with no durable store, **registration is switched off
 | `UPSTASH_REDIS_REST_URL`, `UPSTASH_REDIS_REST_TOKEN` | For real accounts on Vercel | See above. `KV_REST_API_URL` and `KV_REST_API_TOKEN` also work. |
 | `DATA_DIR` | No | Folder for the file store. |
 | `DEMO_SECRET` | No | Overrides the public key that signs demo sessions. |
-| `APP_URL` | For password reset | Public site address (for example `https://briefready-ai-seven.vercel.app`) used in reset links. On Vercel the production domain is used automatically. |
+| `APP_URL` | For password reset | Public site address (for example `https://briefready-ai-six.vercel.app`) used in reset links. On Vercel the production domain is used automatically. |
 | `RESEND_API_KEY`, `MAIL_FROM` | No | Send password-reset emails. |
 | `NEXT_PUBLIC_FIREBASE_*`, `NEXT_PUBLIC_SPLINE_SCENE` | No | Optional analytics and hero scene. See `.env.example`. |
 
