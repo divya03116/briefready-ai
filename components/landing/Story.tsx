@@ -78,7 +78,7 @@ export function Story() {
           <div>
             <h2 className="font-display text-3xl font-semibold leading-tight sm:text-5xl">Watch a loose request turn into a checked brief</h2>
             <div className="mt-6 h-px w-full bg-line">
-              <div className="h-px origin-left bg-gradient-to-r from-electric to-violet" style={{ transform: "scaleX(var(--p, 1))" }} />
+              <div className="h-px origin-left bg-gradient-to-r from-electric to-[var(--color-accent)]" style={{ transform: "scaleX(var(--p, 1))" }} />
             </div>
             <figure className="glass mt-6 rounded-2xl p-5">
               <figcaption className="flex justify-between text-xs text-muted">
@@ -109,17 +109,17 @@ export function Story() {
           </div>
 
           <div className="relative h-[380px] sm:h-[460px] lg:h-[min(72vh,620px)]">
-            <div className="absolute inset-0 rounded-[2rem] bg-[radial-gradient(closest-side,rgba(139,108,255,0.14),transparent)]" />
+            <div className="absolute inset-0 rounded-[2rem] bg-[radial-gradient(closest-side,rgba(245,197,24,0.16),transparent)]" />
             <ProcessingScene progress={progress} auto={auto} />
           </div>
         </div>
       </div>
       <style>{`
         #story .story-hl { transition: background .5s, box-shadow .5s; }
-        #story[data-stage="0"] .story-hl { background: rgba(160,150,255,.1); }
-        #story[data-stage="2"] .story-c, #story[data-stage="3"] .story-c { background: rgba(52,211,153,.18); box-shadow: inset 0 -2px 0 #34d399; }
-        #story[data-stage="2"] .story-u, #story[data-stage="3"] .story-u { background: rgba(251,191,36,.2); box-shadow: inset 0 -2px 0 #fbbf24; }
-        #story[data-stage="1"] .story-hl { background: rgba(139,108,255,.22); box-shadow: inset 0 -2px 0 #8b6cff; }
+        #story[data-stage="0"] .story-hl { background: rgba(28,27,25,.06); }
+        #story[data-stage="2"] .story-c, #story[data-stage="3"] .story-c { background: rgba(47,125,99,.18); box-shadow: inset 0 -2px 0 #2f7d63; }
+        #story[data-stage="2"] .story-u, #story[data-stage="3"] .story-u { background: rgba(245,197,24,.35); box-shadow: inset 0 -2px 0 #b97a00; }
+        #story[data-stage="1"] .story-hl { background: rgba(245,197,24,.5); box-shadow: inset 0 -2px 0 #1c1b19; }
         @media (min-width: 900px) {
           #story .story-step { transition: opacity .4s; opacity: .35; }
           #story[data-stage="0"] .story-step[data-step="0"],

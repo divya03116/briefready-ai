@@ -45,7 +45,7 @@ export function Preloader() {
           </div>
           <div className="mx-auto w-full max-w-md">
             <div className="h-px w-full bg-line">
-              <div className="h-px bg-gradient-to-r from-electric to-violet" style={{ width: `${n}%` }} />
+              <div className="h-px bg-gradient-to-r from-electric to-[var(--color-accent)]" style={{ width: `${n}%` }} />
             </div>
           </div>
           <div className="flex items-end justify-between">

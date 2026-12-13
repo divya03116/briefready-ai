@@ -6,7 +6,7 @@ import { RotateCcw } from "lucide-react";
 const CARDS = [
   {
     kind: "Confirmed",
-    color: "#34d399",
+    color: "#2f7d63",
     tone: "chip-confirmed",
     count: 4,
     rule: "The client said it clearly. It goes straight into the brief.",
@@ -15,7 +15,7 @@ const CARDS = [
   },
   {
     kind: "Unclear",
-    color: "#fbbf24",
+    color: "#b97a00",
     tone: "chip-unclear",
     count: 3,
     rule: "The client brought it up, but it could mean more than one thing.",
@@ -24,7 +24,7 @@ const CARDS = [
   },
   {
     kind: "Missing",
-    color: "#fb7185",
+    color: "#c2453d",
     tone: "chip-missing",
     count: 4,
     rule: "Something every project like this needs that the client never mentioned.",

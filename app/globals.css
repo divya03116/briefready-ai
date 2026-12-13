@@ -3,30 +3,33 @@
 /* IDEONIX BriefReady AI: dark cinematic theme.
    Electric blue = action, violet = AI, emerald / amber / rose = the three verdicts. */
 @theme {
-  --color-ink: #030307;
-  --color-ink-2: #070a1a;
-  --color-panel: #0b0f24;
-  --color-navy: #0a1033;
-  --color-line: rgb(160 150 255 / 0.13);
-  --color-electric: #5b7cff;
-  --color-violet: #8b6cff;
-  --color-cyan: #22d3ee;
-  --color-ok: #34d399;
-  --color-warn: #fbbf24;
-  --color-miss: #fb7185;
-  --color-fg: #eeefff;
-  --color-muted: #9097bd;
+  --color-ink: #f7f2e8;
+  --color-ink-2: #efe8d9;
+  --color-panel: #ffffff;
+  --color-navy: #efe8d9;
+  --color-line: rgb(28 27 25 / 0.12);
+  --color-electric: #1c1b19;
+  --color-violet: #8a6a00;
+  --color-cyan: #2f7d63;
+  --color-ok: #2f7d63;
+  --color-warn: #b97a00;
+  --color-miss: #c2453d;
+  --color-fg: #1c1b19;
+  --color-muted: #6a655a;
+  --color-accent: #f5c518;
+  --color-accent-2: #ffe27a;
   --color-g-blue: #4d7cff;
   --color-g-red: #fb7185;
   --color-g-yellow: #fbbf24;
   --color-g-green: #34d399;
-  --font-display: var(--font-geist), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-bricolage), var(--font-geist), ui-sans-serif, system-ui, sans-serif;
   --font-sans: var(--font-geist), ui-sans-serif, system-ui, sans-serif;
   --font-mono: var(--font-geist-mono), ui-monospace, SFMono-Regular, monospace;
 }
 
 html {
-  color-scheme: dark;
+  color-scheme: light;
+  background: #f7f2e8;
 }
 html.lenis,
 html.lenis body {
@@ -56,8 +59,8 @@ body {
 }
 .bg-grid {
   background-image:
-    linear-gradient(rgb(148 163 255 / 0.05) 1px, transparent 1px),
-    linear-gradient(90deg, rgb(148 163 255 / 0.05) 1px, transparent 1px);
+    linear-gradient(rgb(28 27 25 / 0.045) 1px, transparent 1px),
+    linear-gradient(90deg, rgb(28 27 25 / 0.045) 1px, transparent 1px);
   background-size: 56px 56px;
   mask-image: radial-gradient(ellipse at center, black 25%, transparent 75%);
 }
@@ -404,7 +407,12 @@ h2.font-display {
 }
 .portal ::selection { background: rgb(245 197 24 / 0.5); }
 .portal :focus-visible { outline: 2px solid #1c1b19; outline-offset: 2px; }
-.portal .bg-aurora { background: var(--color-ink); }
+.portal .bg-aurora {
+  background:
+    radial-gradient(56rem 34rem at 8% -8%, rgb(245 197 24 / 0.2), transparent 60%),
+    radial-gradient(46rem 32rem at 100% 12%, rgb(47 125 99 / 0.12), transparent 60%),
+    var(--color-ink);
+}
 .portal .glass {
   background: #ffffff;
   border: 1px solid var(--color-line);
@@ -425,7 +433,12 @@ h2.font-display {
 .portal .field { background: #fff; color: var(--color-fg); border-color: rgb(28 27 25 / 0.2); }
 .portal .field:focus { border-color: #1c1b19; box-shadow: 0 0 0 3px rgb(245 197 24 / 0.55); }
 .portal .field::placeholder { color: #9a9486; }
-.portal .text-gradient { background: none; color: var(--color-fg); }
+.portal .text-gradient {
+  background: linear-gradient(100deg, #1c1b19 0%, #7a5d00 55%, #c99700 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
 .portal .chip-confirmed { color: #1f6a4e; background: rgb(47 125 99 / 0.12); border-color: rgb(47 125 99 / 0.4); }
 .portal .chip-unclear { color: #8a5a00; background: rgb(245 197 24 / 0.22); border-color: rgb(185 122 0 / 0.45); }
 .portal .chip-missing { color: #9c2f28; background: rgb(194 69 61 / 0.1); border-color: rgb(194 69 61 / 0.4); }

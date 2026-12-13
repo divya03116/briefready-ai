@@ -162,10 +162,10 @@ function StudioInner() {
                 onClick={() => patch({ step: s.id })}
                 aria-current={session.step === s.id ? "step" : undefined}
                 className={`flex items-center gap-1.5 rounded-full px-2 py-1 text-xs font-medium transition sm:px-3 sm:text-sm ${
-                  session.step === s.id ? "bg-electric/15 text-[#a9c0ff]" : "text-muted hover:text-fg disabled:opacity-40 disabled:hover:text-muted"
+                  session.step === s.id ? "bg-[var(--color-accent)]/40 text-fg" : "text-muted hover:text-fg disabled:opacity-40 disabled:hover:text-muted"
                 }`}
               >
-                <span className={`grid h-5 w-5 place-items-center rounded-full text-[11px] ${i < stepIndex ? "bg-ok/15 text-ok" : i === stepIndex ? "bg-electric text-white" : "border border-line"}`}>
+                <span className={`grid h-5 w-5 place-items-center rounded-full text-[11px] ${i < stepIndex ? "bg-ok/15 text-ok" : i === stepIndex ? "bg-electric text-[#fffdf7]" : "border border-line"}`}>
                   {i < stepIndex ? <Check size={12} /> : i + 1}
                 </span>
                 <span className={session.step === s.id ? "" : "hidden sm:inline"}>{s.label}</span>

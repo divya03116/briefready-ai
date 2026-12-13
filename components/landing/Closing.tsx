@@ -1,7 +1,7 @@
 "use client";
 import Link from "next/link";
 import dynamic from "next/dynamic";
-import { ArrowUpRight, Plus } from "lucide-react";
+import { ArrowUpRight, LogIn, Plus } from "lucide-react";
 import { Logo } from "@/components/ui/Logo";
 
 const BriefScene = dynamic(() => import("@/components/three/BriefScene"), { ssr: false });
@@ -10,7 +10,7 @@ const FAQ = [
   { q: "Does BriefReady make up requirements?", a: "No. A point is only Confirmed if it quotes something the client actually wrote. After the AI answers, code checks each quote, and any that don't match get downgraded." },
   { q: "What happens if Gemini is unavailable?", a: "The rule-based scan still runs and gives you a full review. The studio shows which one was used." },
   { q: "Where is my data stored?", a: "Not on a server. Drafts stay in your browser's local storage, and you can delete them whenever you like." },
-  { q: "Do I need an account?", a: "No. Open the studio and paste a request. There's no login and no database." },
+  { q: "Do I need an account?", a: "Only to save projects or work with a client, and signing up takes a minute. To look around first, use a demo account. It needs no sign-up." },
   { q: "Which project types are supported?", a: "Websites, mobile apps and general projects. Each one has its own checklist of things clients often forget to mention." },
 ];
 
@@ -38,19 +38,19 @@ export function Faq() {
 export function CallToAction() {
   return (
     <section className="relative px-4 pb-24 sm:px-6">
-      <div className="glow-border relative mx-auto grid max-w-7xl overflow-hidden rounded-[2.5rem] bg-[radial-gradient(70%_120%_at_0%_0%,rgba(91,124,255,0.22),transparent_60%),radial-gradient(70%_120%_at_100%_100%,rgba(139,108,255,0.3),transparent_60%),#070a1a] lg:grid-cols-[1fr_1.1fr]">
+      <div className="glow-border relative mx-auto grid max-w-7xl overflow-hidden rounded-[2.5rem] border border-line bg-[radial-gradient(70%_120%_at_0%_0%,rgba(245,197,24,0.28),transparent_60%),radial-gradient(70%_120%_at_100%_100%,rgba(47,125,99,0.16),transparent_60%),#fffdf7] shadow-[0_30px_80px_-40px_rgba(60,45,10,0.35)] lg:grid-cols-[1fr_1.1fr]">
         <div className="bg-grid pointer-events-none absolute inset-0" />
         <div className="relative px-6 pb-4 pt-16 sm:px-12 lg:py-20">
           <h2 className="font-display text-4xl font-semibold leading-[1.02] sm:text-6xl">The brief your client meant to write.</h2>
           <p className="mt-5 max-w-md text-lg text-muted">
-            You get the confirmed requirements, a deliverables checklist and the questions to ask before you price the job. It takes a few minutes and needs no sign-up.
+            You get the confirmed requirements, a deliverables checklist and the questions to ask before you price the job. It takes a few minutes, and the demo needs no sign-up.
           </p>
           <div className="mt-9 flex flex-wrap gap-3">
-            <Link href="/studio" className="btn-primary text-base">
-              Open the studio <ArrowUpRight size={18} />
+            <Link href="/login" className="btn-primary text-base">
+              <LogIn size={18} /> Sign in
             </Link>
-            <Link href="/studio?sample=bakery" className="btn-ghost !px-5 !py-3 text-base">
-              Run the bakery example
+            <Link href="/login#demo" className="btn-ghost !px-5 !py-3 text-base">
+              Try a demo <ArrowUpRight size={18} />
             </Link>
           </div>
         </div>
@@ -78,8 +78,8 @@ export function Footer() {
           <p className="font-medium text-fg">Product</p>
           <ul className="mt-4 space-y-2 text-muted">
             <li><Link className="hover:text-fg" href="/login">Sign in</Link></li>
-            <li><Link className="hover:text-fg" href="/studio">Free studio</Link></li>
-            <li><Link className="hover:text-fg" href="/studio?sample=bakery">Bakery example</Link></li>
+            <li><Link className="hover:text-fg" href="/login#demo">Try a demo</Link></li>
+            <li><Link className="hover:text-fg" href="/register">Create an account</Link></li>
             <li><a className="hover:text-fg" href="#features">Features</a></li>
           </ul>
         </nav>

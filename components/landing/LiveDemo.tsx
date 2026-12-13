@@ -224,7 +224,7 @@ export function LiveDemo() {
                             </div>
                             {p.quote ? (
                               <p className="mt-1.5 flex flex-wrap items-center gap-x-2 text-sm text-muted">
-                                <q className="italic text-[#c9c4ff]">{p.quote}</q>
+                                <q className="italic text-[#6b5200]">{p.quote}</q>
                                 {(p.quoteStatus === "found" || p.quoteStatus === "fuzzy") && (
                                   <span className="inline-flex items-center gap-1 text-xs text-ok">
                                     <ShieldCheck size={12} /> Quote verified

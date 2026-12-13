@@ -13,9 +13,9 @@ const PAPER: [number, number] = [2.6, (2.6 * PH) / PW];
 /** The finished bakery brief, drawn onto the page. */
 function drawBrief(ctx: CanvasRenderingContext2D) {
   const f = fontStack("sans");
-  ctx.fillStyle = "#f6f5ff";
+  ctx.fillStyle = "#fffdf7";
   ctx.fillRect(0, 0, PW, PH);
-  ctx.fillStyle = "#0a0b1f";
+  ctx.fillStyle = "#1c1b19";
   ctx.font = `600 74px ${f}`;
   ctx.fillText("Website for a bakery", 80, 150);
   ctx.fillStyle = "#fef3c7";
@@ -26,10 +26,10 @@ function drawBrief(ctx: CanvasRenderingContext2D) {
   ctx.fillText("Draft: requires client confirmation", 104, 228);
 
   const section = (t: string, y: number) => {
-    ctx.fillStyle = "#4b3fc7";
+    ctx.fillStyle = "#8a6a00";
     ctx.font = `600 38px ${f}`;
     ctx.fillText(t, 80, y);
-    ctx.fillStyle = "#dcdaf5";
+    ctx.fillStyle = "#e7dfca";
     ctx.fillRect(80, y + 20, PW - 160, 3);
   };
   const row = (t: string, y: number, color: string, mark: string, box = false) => {
@@ -47,16 +47,16 @@ function drawBrief(ctx: CanvasRenderingContext2D) {
       ctx.font = `700 24px ${f}`;
       ctx.fillText(mark, 106 - ctx.measureText(mark).width / 2, y - 4);
     }
-    ctx.fillStyle = "#1c1d3a";
+    ctx.fillStyle = "#2a2823";
     ctx.font = `400 36px ${f}`;
     ctx.fillText(t, 150, y);
   };
   section("Confirmed requirements", 340);
-  ["Website for a bakery", "Menu section", "Contact form", "Client provides photos"].forEach((t, i) => row(t, 425 + i * 64, "#059669", "✓"));
+  ["Website for a bakery", "Menu section", "Contact form", "Client provides photos"].forEach((t, i) => row(t, 425 + i * 64, "#2f7d63", "✓"));
   section("Deliverables checklist", 740);
-  ["Menu section", "Contact form", "Photo gallery"].forEach((t, i) => row(t, 825 + i * 64, "#4b3fc7", "", true));
+  ["Menu section", "Contact form", "Photo gallery"].forEach((t, i) => row(t, 825 + i * 64, "#8a6a00", "", true));
   section("To be confirmed", 1080);
-  ["Launch date", "Budget and currency"].forEach((t, i) => row(t, 1165 + i * 64, "#d97706", "?"));
+  ["Launch date", "Budget and currency"].forEach((t, i) => row(t, 1165 + i * 64, "#b97a00", "?"));
 }
 
 function Tile({ text, color, mark, radius, speed, phase, y }: { text: string; color: string; mark: string; radius: number; speed: number; phase: number; y: number }) {
@@ -64,7 +64,7 @@ function Tile({ text, color, mark, radius, speed, phase, y }: { text: string; co
   const { texture } = useCanvasTexture(width, 110, (ctx) => {
     const f = fontStack("sans");
     ctx.clearRect(0, 0, width, 110);
-    ctx.fillStyle = "rgba(14,16,44,0.78)";
+    ctx.fillStyle = "rgba(255,253,247,0.96)";
     roundRect(ctx, 3, 3, width - 6, 104, 26);
     ctx.fill();
     ctx.strokeStyle = color;
@@ -76,10 +76,10 @@ function Tile({ text, color, mark, radius, speed, phase, y }: { text: string; co
     ctx.beginPath();
     ctx.arc(55, 55, 22, 0, Math.PI * 2);
     ctx.fill();
-    ctx.fillStyle = "#0a0b1f";
+    ctx.fillStyle = "#1c1b19";
     ctx.font = `700 28px ${f}`;
     ctx.fillText(mark, 55 - ctx.measureText(mark).width / 2, 65);
-    ctx.fillStyle = "#f2f1ff";
+    ctx.fillStyle = "#1c1b19";
     ctx.font = `500 36px ${f}`;
     ctx.fillText(text, 96, 68);
   });
@@ -116,7 +116,7 @@ function Composition() {
       <Float speed={1.2} rotationIntensity={0.15} floatIntensity={0.35}>
         <group rotation={[0, 0, 0.03]}>
           <RoundedBox args={[PAPER[0] + 0.08, PAPER[1] + 0.08, 0.05]} radius={0.04} smoothness={3} position={[0, 0, -0.04]}>
-            <meshPhysicalMaterial color="#b9b0ff" transmission={0.6} roughness={0.25} thickness={0.3} emissive="#5b4bd6" emissiveIntensity={0.15} />
+            <meshPhysicalMaterial color="#b9a46a" transmission={0.6} roughness={0.25} thickness={0.3} emissive="#f5c518" emissiveIntensity={0.15} />
           </RoundedBox>
           <mesh>
             <planeGeometry args={PAPER} />
@@ -124,13 +124,13 @@ function Composition() {
           </mesh>
         </group>
       </Float>
-      <Tile text="Menu section" color="#34d399" mark="✓" radius={2.3} speed={0.22} phase={0} y={1.2} />
-      <Tile text="Contact form" color="#34d399" mark="✓" radius={2.45} speed={0.22} phase={2.1} y={0.3} />
-      <Tile text="What is the launch date?" color="#fbbf24" mark="1" radius={2.6} speed={0.22} phase={4.2} y={-0.6} />
-      <Tile text="Who provides hosting?" color="#fb7185" mark="2" radius={2.35} speed={0.22} phase={1.05} y={-1.35} />
+      <Tile text="Menu section" color="#2f7d63" mark="✓" radius={2.3} speed={0.22} phase={0} y={1.2} />
+      <Tile text="Contact form" color="#2f7d63" mark="✓" radius={2.45} speed={0.22} phase={2.1} y={0.3} />
+      <Tile text="What is the launch date?" color="#d99a00" mark="1" radius={2.6} speed={0.22} phase={4.2} y={-0.6} />
+      <Tile text="Who provides hosting?" color="#d9534b" mark="2" radius={2.35} speed={0.22} phase={1.05} y={-1.35} />
       <mesh rotation={[Math.PI / 2.15, 0, 0]} position={[0, -0.1, 0]}>
         <torusGeometry args={[2.5, 0.006, 8, 200]} />
-        <meshBasicMaterial color="#8b6cff" transparent opacity={0.45} toneMapped={false} />
+        <meshBasicMaterial color="#c99700" transparent opacity={0.45} toneMapped={false} />
       </mesh>
     </group>
   );
@@ -143,10 +143,10 @@ export default function BriefScene() {
       <Canvas flat frameloop={frameloop} dpr={[1, 1.75]} camera={{ position: [0, 0.2, 7], fov: 38 }} gl={{ alpha: true, antialias: true }}>
         <ambientLight intensity={0.7} />
         <directionalLight position={[3, 4, 6]} intensity={1.3} />
-        <pointLight position={[-4, 1, 3]} intensity={30} color="#8b6cff" />
-        <pointLight position={[4, -2, 3]} intensity={20} color="#5b7cff" />
+        <pointLight position={[-4, 1, 3]} intensity={30} color="#c99700" />
+        <pointLight position={[4, -2, 3]} intensity={20} color="#ffd45a" />
         <Environment resolution={128} frames={1}>
-          <Lightformer intensity={1.5} position={[0, 4, 4]} scale={[8, 3, 1]} color="#d9d4ff" />
+          <Lightformer intensity={1.5} position={[0, 4, 4]} scale={[8, 3, 1]} color="#fff1b8" />
         </Environment>
         <Composition />
       </Canvas>

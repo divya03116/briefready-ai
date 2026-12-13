@@ -1,7 +1,6 @@
 "use client";
 import { Canvas, useFrame, useThree, type ThreeElements } from "@react-three/fiber";
 import { Float, RoundedBox } from "@react-three/drei";
-import { Bloom, EffectComposer } from "@react-three/postprocessing";
 import { useMemo, useRef, useState } from "react";
 import * as THREE from "three";
 import { useCanvasActive } from "./useCanvasActive";
@@ -81,8 +80,8 @@ const NODE_FRAG = /* glsl */ `
   void main() {
     float d = length(gl_PointCoord - 0.5);
     float a = smoothstep(0.5, 0.0, d);
-    vec3 col = mix(vec3(0.30, 0.49, 1.0), vec3(0.62, 0.42, 1.0), vMix);
-    gl_FragColor = vec4(col * vGlow * 1.6, a * min(vGlow, 1.0));
+    vec3 col = mix(vec3(0.11, 0.105, 0.10), vec3(0.79, 0.59, 0.0), vMix);
+    gl_FragColor = vec4(col, a * min(vGlow, 1.0));
   }
 `;
 
@@ -108,7 +107,7 @@ function Brain({ count }: { count: number }) {
         fragmentShader: NODE_FRAG,
         transparent: true,
         depthWrite: false,
-        blending: THREE.AdditiveBlending,
+        
       }),
     [gl]
   );
@@ -116,8 +115,8 @@ function Brain({ count }: { count: number }) {
   const lineGeo = useMemo(() => {
     const pos: number[] = [];
     const col: number[] = [];
-    const a = new THREE.Color("#4a5cff");
-    const b = new THREE.Color("#9b6cff");
+    const a = new THREE.Color("#1c1b19");
+    const b = new THREE.Color("#c99700");
     edges.forEach(([i, j]) => {
       pos.push(pts[i].x, pts[i].y, pts[i].z, pts[j].x, pts[j].y, pts[j].z);
       const c1 = a.clone().lerp(b, THREE.MathUtils.clamp(pts[i].y * 0.35 + 0.5, 0, 1));
@@ -184,11 +183,11 @@ function Brain({ count }: { count: number }) {
   return (
     <group ref={group}>
       <lineSegments geometry={lineGeo}>
-        <lineBasicMaterial vertexColors transparent opacity={0.28} blending={THREE.AdditiveBlending} depthWrite={false} />
+        <lineBasicMaterial vertexColors transparent opacity={0.38}  depthWrite={false} />
       </lineSegments>
       <points geometry={nodeGeo} material={nodeMat} />
       <points geometry={sigGeo}>
-        <pointsMaterial size={0.07} color="#c7e3ff" transparent opacity={1} blending={THREE.AdditiveBlending} depthWrite={false} sizeAttenuation />
+        <pointsMaterial size={0.07} color="#1c1b19" transparent opacity={1}  depthWrite={false} sizeAttenuation />
       </points>
       <Core />
     </group>
@@ -216,7 +215,7 @@ function Dust({ count }: { count: number }) {
   });
   return (
     <points ref={ref} geometry={geo}>
-      <pointsMaterial size={0.025} color="#b9b0ff" transparent opacity={0.55} depthWrite={false} sizeAttenuation />
+      <pointsMaterial size={0.025} color="#b9a46a" transparent opacity={0.55} depthWrite={false} sizeAttenuation />
     </points>
   );
 }
@@ -228,9 +227,9 @@ function Core() {
     c.width = c.height = 256;
     const ctx = c.getContext("2d")!;
     const g = ctx.createRadialGradient(128, 128, 0, 128, 128, 128);
-    g.addColorStop(0, "rgba(120,150,255,0.55)");
-    g.addColorStop(0.4, "rgba(110,80,240,0.18)");
-    g.addColorStop(1, "rgba(0,0,0,0)");
+    g.addColorStop(0, "rgba(245,197,24,0.42)");
+    g.addColorStop(0.4, "rgba(245,197,24,0.14)");
+    g.addColorStop(1, "rgba(245,197,24,0)");
     ctx.fillStyle = g;
     ctx.fillRect(0, 0, 256, 256);
     const t = new THREE.CanvasTexture(c);
@@ -239,7 +238,7 @@ function Core() {
   }, []);
   return (
     <sprite scale={[4.6, 4.6, 1]}>
-      <spriteMaterial map={tex} transparent blending={THREE.AdditiveBlending} depthWrite={false} />
+      <spriteMaterial map={tex} transparent  depthWrite={false} />
     </sprite>
   );
 }
@@ -255,11 +254,11 @@ function Rings() {
     <group rotation={[1.25, 0.2, 0]}>
       <mesh ref={a}>
         <torusGeometry args={[2.75, 0.006, 8, 200]} />
-        <meshBasicMaterial color="#7b8cff" transparent opacity={0.5} toneMapped={false} />
+        <meshBasicMaterial color="#8a6a00" transparent opacity={0.5} toneMapped={false} />
       </mesh>
       <mesh ref={b} rotation={[0.35, 0.2, 0]}>
         <torusGeometry args={[3.2, 0.004, 8, 200]} />
-        <meshBasicMaterial color="#8b5cf6" transparent opacity={0.4} toneMapped={false} />
+        <meshBasicMaterial color="#c99700" transparent opacity={0.4} toneMapped={false} />
       </mesh>
     </group>
   );
@@ -269,9 +268,9 @@ function Rings() {
 
 type Kind = "confirmed" | "unclear" | "missing";
 const KIND = {
-  confirmed: { color: "#34d399", label: "Confirmed" },
-  unclear: { color: "#fbbf24", label: "Unclear" },
-  missing: { color: "#fb7185", label: "Missing" },
+  confirmed: { color: "#2f7d63", label: "Confirmed" },
+  unclear: { color: "#d99a00", label: "Unclear" },
+  missing: { color: "#d9534b", label: "Missing" },
 } as const;
 
 function RequirementCard({ kind, title, quote, ...props }: { kind: Kind; title: string; quote: string } & ThreeElements["group"]) {
@@ -282,8 +281,8 @@ function RequirementCard({ kind, title, quote, ...props }: { kind: Kind; title: 
     const sans = fontStack("sans");
     const mono = getComputedStyle(document.documentElement).getPropertyValue("--font-geist-mono").trim() || "monospace";
     const g = ctx.createLinearGradient(0, 0, 0, 280);
-    g.addColorStop(0, "rgba(18,20,48,0.55)");
-    g.addColorStop(1, "rgba(8,9,24,0.7)");
+    g.addColorStop(0, "rgba(255,253,247,1)");
+    g.addColorStop(1, "rgba(247,242,232,1)");
     ctx.fillStyle = g;
     roundRect(ctx, 3, 3, 634, 274, 30);
     ctx.fill();
@@ -301,10 +300,10 @@ function RequirementCard({ kind, title, quote, ...props }: { kind: Kind; title: 
     ctx.fill();
     ctx.font = `600 26px ${mono}`;
     ctx.fillText(k.label.toUpperCase(), 80, 70);
-    ctx.fillStyle = "#ffffff";
+    ctx.fillStyle = "#1c1b19";
     ctx.font = `700 46px ${sans}`;
     ctx.fillText(title, 36, 160);
-    ctx.fillStyle = "#aab4e0";
+    ctx.fillStyle = "#6a655a";
     ctx.font = `400 30px ${mono}`;
     ctx.fillText(quote, 36, 222);
   });
@@ -330,18 +329,11 @@ function RequirementCard({ kind, title, quote, ...props }: { kind: Kind; title: 
           }}
           onClick={() => document.getElementById("verdicts")?.scrollIntoView({ behavior: "smooth" })}
         >
+          <RoundedBox args={[2.18, 0.99, 0.1]} radius={0.1} smoothness={4}>
+            <meshBasicMaterial color={k.color} toneMapped={false} />
+          </RoundedBox>
           <RoundedBox args={[2.12, 0.93, 0.12]} radius={0.08} smoothness={4}>
-            <meshPhysicalMaterial
-              transmission={1}
-              thickness={0.5}
-              roughness={0.22}
-              ior={1.35}
-              color="#4e4a96"
-              attenuationColor={k.color}
-              attenuationDistance={2.5}
-              emissive={k.color}
-              emissiveIntensity={hover ? 0.18 : 0.04}
-            />
+            <meshBasicMaterial color={hover ? "#fff7d6" : "#fffdf7"} toneMapped={false} />
           </RoundedBox>
           <mesh position={[0, 0, 0.065]}>
             <planeGeometry args={[2.12, 0.93]} />
@@ -384,14 +376,9 @@ export default function NeuralBrain() {
     <div ref={ref} className="absolute inset-0" role="img" aria-label="An interactive 3D neural network shaped like a brain, surrounded by Confirmed, Unclear and Missing requirement cards">
       <Canvas frameloop={frameloop} dpr={[1, mobile ? 1.5 : 1.8]} camera={{ position: [0, 0, 8.2], fov: 42 }} gl={{ antialias: true, alpha: true, powerPreference: "high-performance" }}>
         <ambientLight intensity={0.6} />
-        <pointLight position={[4, 4, 6]} intensity={40} color="#4d7cff" />
-        <pointLight position={[-5, -3, 4]} intensity={30} color="#8b5cf6" />
+        <pointLight position={[4, 4, 6]} intensity={40} color="#c99700" />
+        <pointLight position={[-5, -3, 4]} intensity={30} color="#c99700" />
         <Scene mobile={mobile} />
-        {!mobile && (
-          <EffectComposer multisampling={0}>
-            <Bloom mipmapBlur intensity={1.1} luminanceThreshold={0.25} luminanceSmoothing={0.3} />
-          </EffectComposer>
-        )}
       </Canvas>
     </div>
   );

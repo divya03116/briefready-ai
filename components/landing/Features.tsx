@@ -19,7 +19,7 @@ export function Features() {
       <div className="mx-auto max-w-7xl px-4 sm:px-6">
         <div className="flex flex-wrap items-end justify-between gap-6">
           <h2 className="max-w-xl font-display text-3xl font-semibold leading-tight tracking-tight sm:text-5xl">What you get before you send a quote</h2>
-          <p className="max-w-sm text-muted">You don&apos;t need an account. Drafts are saved in your own browser, and the Gemini key stays on the server.</p>
+          <p className="max-w-sm text-muted">The demo accounts need no sign-up. Drafts in the free studio stay in your browser, and the Gemini key stays on the server.</p>
         </div>
         <div className="mt-14 grid gap-4 md:grid-cols-4">
           {FEATURES.map((f, i) => (

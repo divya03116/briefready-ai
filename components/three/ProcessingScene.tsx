@@ -18,8 +18,8 @@ const TOKENS: { text: string; kind: Kind }[] = [
   { text: "around 15k", kind: "unclear" },
 ];
 const GHOSTS = ["Pages", "Hosting", "Revisions", "Support"];
-const COLOR: Record<Kind, string> = { confirmed: "#34d399", unclear: "#fbbf24", missing: "#fb7185" };
-const NEUTRAL = new THREE.Color("#c9c4ff");
+const COLOR: Record<Kind, string> = { confirmed: "#2f7d63", unclear: "#d99a00", missing: "#d9534b" };
+const NEUTRAL = new THREE.Color("#1c1b19");
 const TRAY_Y: Record<Kind, number> = { confirmed: 1.55, unclear: 0, missing: -1.55 };
 
 const clamp01 = (v: number) => Math.min(1, Math.max(0, v));
@@ -121,22 +121,22 @@ function Panel({ position, size, label, color, progress, show }: {
     ctx.beginPath();
     ctx.arc(22, 40, 9, 0, Math.PI * 2);
     ctx.fill();
-    ctx.fillStyle = "#e9e8ff";
+    ctx.fillStyle = "#1c1b19";
     ctx.font = `500 34px ${fontStack("sans")}`;
     ctx.fillText(label, 44, 52);
   });
-  const mat = useRef<THREE.MeshStandardMaterial>(null);
+  const mat = useRef<THREE.MeshBasicMaterial>(null);
   const edge = useRef<THREE.MeshBasicMaterial>(null);
   useFrame(() => {
     const p = progress.current;
     const on = clamp01((p - show[0]) / 0.1) * (1 - clamp01((p - show[1]) / 0.1));
-    if (mat.current) mat.current.emissiveIntensity = 0.03 + on * 0.09;
+    if (mat.current) mat.current.color.set(on > 0.5 ? "#fff7d6" : "#fffdf7");
     if (edge.current) edge.current.opacity = 0.25 + on * 0.75;
   });
   return (
     <group position={position}>
       <RoundedBox args={[size[0], size[1], 0.06]} radius={0.06} smoothness={3}>
-        <meshStandardMaterial ref={mat} color="#0d1030" emissive={color} emissiveIntensity={0.05} transparent opacity={0.55} roughness={0.3} metalness={0.2} />
+        <meshBasicMaterial ref={mat} color="#fffdf7" transparent opacity={0.97} toneMapped={false} />
       </RoundedBox>
       <mesh position={[0, size[1] / 2 - 0.02, 0.04]}>
         <planeGeometry args={[size[0] - 0.2, 0.018]} />
@@ -170,7 +170,7 @@ function Core({ progress }: { progress: React.MutableRefObject<number> }) {
     }
     if (glow.current) glow.current.opacity = 0.25 + active * 0.55;
     if (ringMat.current) {
-      ringMat.current.color.set(verifying > 0.2 ? "#34d399" : "#8b6cff");
+      ringMat.current.color.set(verifying > 0.2 ? "#2f7d63" : "#c99700");
       ringMat.current.opacity = 0.35 + verifying * 0.65;
     }
   });
@@ -178,15 +178,15 @@ function Core({ progress }: { progress: React.MutableRefObject<number> }) {
     <group>
       <mesh ref={lattice}>
         <icosahedronGeometry args={[0.95, 1]} />
-        <meshBasicMaterial color="#8b6cff" wireframe transparent opacity={0.55} toneMapped={false} />
+        <meshBasicMaterial color="#c99700" wireframe transparent opacity={0.55} toneMapped={false} />
       </mesh>
       <mesh>
         <sphereGeometry args={[0.42, 32, 32]} />
-        <meshBasicMaterial ref={glow} color="#6f7dff" transparent opacity={0.35} toneMapped={false} />
+        <meshBasicMaterial ref={glow} color="#e0b21a" transparent opacity={0.35} toneMapped={false} />
       </mesh>
       <mesh ref={ring} rotation={[0, 0, 0]}>
         <torusGeometry args={[1.35, 0.018, 12, 120, Math.PI * 1.5]} />
-        <meshBasicMaterial ref={ringMat} color="#8b6cff" transparent opacity={0.4} toneMapped={false} />
+        <meshBasicMaterial ref={ringMat} color="#c99700" transparent opacity={0.4} toneMapped={false} />
       </mesh>
     </group>
   );
@@ -206,7 +206,7 @@ function Scene({ progress, auto }: { progress: React.MutableRefObject<number>; a
   });
   return (
     <group ref={group} scale={s}>
-      <Panel position={[-3.55, 0, 0]} size={[2.5, 3.6]} label="Client message" color="#8b6cff" progress={progress} show={[0, 0.3]} />
+      <Panel position={[-3.55, 0, 0]} size={[2.5, 3.6]} label="Client message" color="#c99700" progress={progress} show={[0, 0.3]} />
       <Panel position={[3.55, TRAY_Y.confirmed, 0]} size={[2.6, 1.25]} label="Confirmed" color={COLOR.confirmed} progress={progress} show={[0.55, 2]} />
       <Panel position={[3.55, TRAY_Y.unclear, 0]} size={[2.6, 1.25]} label="Unclear" color={COLOR.unclear} progress={progress} show={[0.55, 2]} />
       <Panel position={[3.55, TRAY_Y.missing, 0]} size={[2.6, 1.25]} label="Missing" color={COLOR.missing} progress={progress} show={[0.78, 2]} />
@@ -227,7 +227,7 @@ export default function ProcessingScene({ progress, auto }: { progress: React.Mu
     <div ref={ref} className="absolute inset-0" aria-hidden>
       <Canvas frameloop={frameloop} dpr={[1, 1.75]} camera={{ position: [0, 0, 8.1], fov: 40 }} gl={{ antialias: true, alpha: true }}>
         <ambientLight intensity={0.8} />
-        <pointLight position={[0, 3, 5]} intensity={30} color="#8b6cff" />
+        <pointLight position={[0, 3, 5]} intensity={30} color="#c99700" />
         <Scene progress={progress} auto={auto} />
       </Canvas>
     </div>

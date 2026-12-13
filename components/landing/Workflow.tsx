@@ -79,11 +79,11 @@ export function Workflow() {
                 key={s.t}
                 aria-current={active === i ? "step" : undefined}
                 className={`rounded-2xl border p-4 transition-colors duration-500 ${
-                  active === i ? "border-violet/50 bg-violet/10" : "border-line bg-transparent"
+                  active === i ? "border-fg/40 bg-[var(--color-accent)]/25" : "border-line bg-transparent"
                 } ${active === i ? "" : "max-md:hidden"}`}
               >
                 <div className="flex items-center gap-2 text-sm">
-                  <span className={`grid h-5 w-5 place-items-center rounded-full font-mono text-[10px] ${active >= i ? "bg-violet text-white" : "border border-line text-muted"}`}>
+                  <span className={`grid h-5 w-5 place-items-center rounded-full font-mono text-[10px] ${active >= i ? "bg-[var(--color-accent)] text-fg" : "border border-line text-muted"}`}>
                     {i + 1}
                   </span>
                   <span className={active === i ? "font-medium text-fg" : "text-muted"}>{s.t}</span>

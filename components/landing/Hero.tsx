@@ -2,13 +2,13 @@
 import dynamic from "next/dynamic";
 import Link from "next/link";
 import { motion } from "framer-motion";
-import { ArrowUpRight, Play } from "lucide-react";
+import { ArrowUpRight, LogIn } from "lucide-react";
 import { useState } from "react";
 import { SPLINE_SCENE } from "@/components/three/SplineScene";
 
 const loading = () => (
   <div className="absolute inset-0 grid place-items-center">
-    <div className="h-72 w-72 animate-pulse rounded-full bg-[radial-gradient(circle,rgba(77,124,255,0.35),transparent_65%)]" />
+    <div className="h-72 w-72 animate-pulse rounded-full bg-[radial-gradient(circle,rgba(245,197,24,0.35),transparent_65%)]" />
   </div>
 );
 const NeuralBrain = dynamic(() => import("@/components/three/NeuralBrain"), { ssr: false, loading });
@@ -70,11 +70,11 @@ export function Hero() {
             transition={{ delay: delay + 0.65, duration: 0.7 }}
             className="pointer-events-auto flex flex-wrap gap-3"
           >
-            <Link href="/studio" className="btn-primary text-base">
-              Start a brief <ArrowUpRight size={18} />
+            <Link href="/login" className="btn-primary text-base">
+              <LogIn size={18} /> Sign in
             </Link>
-            <Link href="/studio?sample=bakery" className="btn-ghost !px-5 !py-3 text-base">
-              <Play size={16} /> Run the bakery example
+            <Link href="/login#demo" className="btn-ghost !px-5 !py-3 text-base">
+              Try a demo <ArrowUpRight size={18} />
             </Link>
           </motion.div>
         </div>

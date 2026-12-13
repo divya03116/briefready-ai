@@ -33,7 +33,7 @@ export function CursorGlow() {
     <div className="cursor-glow no-print pointer-events-none fixed inset-0 z-[90]" aria-hidden>
       <motion.div
         style={{ x: sx, y: sy }}
-        className="absolute -left-[180px] -top-[180px] h-[360px] w-[360px] rounded-full bg-[radial-gradient(circle,rgba(77,124,255,0.16),rgba(139,92,246,0.08)_40%,transparent_70%)]"
+        className="absolute -left-[180px] -top-[180px] h-[360px] w-[360px] rounded-full bg-[radial-gradient(circle,rgba(245,197,24,0.18),rgba(47,125,99,0.06)_40%,transparent_70%)]"
       />
       <motion.div
         style={{ x: rx, y: ry }}
