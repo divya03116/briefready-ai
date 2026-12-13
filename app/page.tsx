@@ -6,6 +6,7 @@ import { Verdicts } from "@/components/landing/Verdicts";
 import { Workflow } from "@/components/landing/Workflow";
 import { LiveDemo } from "@/components/landing/LiveDemo";
 import { Features } from "@/components/landing/Features";
+import { Roadmap } from "@/components/landing/Roadmap";
 import { CallToAction, Faq, Footer } from "@/components/landing/Closing";
 import { Preloader } from "@/components/fx/Preloader";
 
@@ -21,6 +22,7 @@ export default function Home() {
       <Workflow />
       <LiveDemo />
       <Features />
+      <Roadmap />
       <Faq />
       <CallToAction />
       <Footer />

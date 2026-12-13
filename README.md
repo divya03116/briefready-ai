@@ -84,6 +84,26 @@ Paste ─▶ Rule scan ─▶ Gemini (JSON) ─▶ Zod schema ─▶ Quote check
 
 The freelancer portal calls the same `POST /api/analyze` endpoint as the free studio. If the server cannot be reached, the rule engine runs in the browser.
 
+## Roadmap
+
+None of these exist yet. They are planned, in roughly this order. The same list is on the site under "What we're building next".
+
+**Up next**
+- **Scope change detector.** Compares a new client message with the approved brief, flags what is new and drafts a change request with the extra time and cost.
+- **Quote and agreement from the brief.** An approved brief becomes a fixed-price quote with milestones and a PDF agreement the client signs in their portal.
+- **Voice notes and chat imports.** WhatsApp voice notes, email threads and call recordings are transcribed and read like any other client message.
+
+**Then**
+- **Milestone payments**, released when the client approves the matching deliverable.
+- **Send deliverables to Notion, Trello, Jira or GitHub Issues**, with status kept in sync.
+- **Agency workspaces** with roles, a shared client list and a review step.
+- **More languages** for briefs and the client portal.
+
+**Later**
+- **Estimates from your past projects.**
+- **Mobile app and reminders** for unanswered questions.
+- **Public API and signed webhooks.**
+
 ## Run it locally
 
 ```bash
