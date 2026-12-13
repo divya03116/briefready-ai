@@ -11,7 +11,7 @@ const LINKS = [
   { href: "#workflow", label: "Workflow" },
   { href: "#demo", label: "Try it" },
   { href: "#features", label: "Features" },
-  { href: "#roadmap", label: "Roadmap" },
+  { href: "#roadmap", label: "Upcoming" },
   { href: "#faq", label: "FAQ" },
 ];
 

@@ -1,7 +1,7 @@
 "use client";
 import { motion } from "framer-motion";
 import {
-  BarChart3, BellRing, FileSignature, GitCompareArrows, Globe2, KeyRound, Link2, Mic, Users, Wallet, type LucideIcon,
+  BarChart3, BellRing, FileSignature, GitCompareArrows, Globe2, Link2, Mic, Users, Wallet, type LucideIcon,
 } from "lucide-react";
 
 type Item = { icon: LucideIcon; t: string; d: string; big?: boolean };
@@ -10,75 +10,70 @@ type Phase = { id: string; label: string; note: string; items: Item[] };
 const PHASES: Phase[] = [
   {
     id: "next",
-    label: "Up next",
+    label: "Upcoming: next",
     note: "Building these first",
     items: [
       {
         icon: GitCompareArrows,
         t: "Scope change detector",
-        d: "A client sends a new message after the brief is approved. BriefReady compares it with the approved version, flags what is new, and drafts a change request with the extra time and cost.",
+        d: "Compares a client's new message with the approved brief and drafts a change request with the extra time and cost.",
         big: true,
       },
       {
         icon: FileSignature,
         t: "Quote and agreement from the brief",
-        d: "Turn an approved brief into a fixed-price quote with milestones and a PDF agreement. The client signs it in their portal.",
+        d: "Turns an approved brief into a fixed-price quote with milestones and a PDF agreement.",
       },
       {
         icon: Mic,
         t: "Voice notes and chat imports",
-        d: "Forward a WhatsApp voice note, an email thread or a call recording. It gets transcribed and read like any other client message.",
+        d: "Transcribes WhatsApp voice notes, email threads and call recordings.",
       },
     ],
   },
   {
     id: "then",
-    label: "Then",
-    note: "Planned after that",
+    label: "Upcoming: then",
+    note: "After that",
     items: [
       {
         icon: Wallet,
         t: "Milestone payments",
-        d: "Tie each payment to a deliverable. The client pays into the milestone, and it releases when they approve the work.",
+        d: "Each payment is released when the client approves the matching deliverable.",
         big: true,
       },
       {
         icon: Link2,
         t: "Send deliverables to your tools",
-        d: "Push the checklist to Notion, Trello, Jira or GitHub Issues, and keep the status in sync both ways.",
+        d: "Send deliverables to Notion, Trello, Jira or GitHub Issues, and keep the status in sync both ways.",
       },
       {
         icon: Users,
         t: "Agency workspaces",
-        d: "Several freelancers under one account, with roles, a shared client list and a review step before a brief goes out.",
+        d: "Several freelancers under one account, with roles and a review step.",
       },
       {
         icon: Globe2,
         t: "More languages",
-        d: "Briefs and the client portal in Hindi, Gujarati, Spanish and more, with the client's own words kept as written.",
+        d: "Briefs and the client portal in Hindi, Gujarati, Spanish and more.",
       },
     ],
   },
   {
     id: "later",
-    label: "Later",
+    label: "Upcoming: later",
     note: "On the list",
     items: [
       {
         icon: BarChart3,
         t: "Estimates from your past projects",
-        d: "After a few finished jobs, BriefReady suggests a time and price range for a new brief based on what similar ones took.",
+        d: "A suggested time and price range for a new brief.",
         big: true,
       },
       {
         icon: BellRing,
         t: "Mobile app and reminders",
-        d: "Clients answer questions and approve from their phone. Nudges go out when a question has been waiting for days.",
-      },
-      {
-        icon: KeyRound,
-        t: "Public API and webhooks",
-        d: "Create briefs and read approvals from your own systems, with signed webhooks for every status change.",
+        d: "Clients answer and approve from their phone, with nudges for waiting questions.",
       },
     ],
   },
@@ -89,9 +84,9 @@ export function Roadmap() {
     <section id="roadmap" className="relative py-28">
       <div className="mx-auto max-w-7xl px-4 sm:px-6">
         <div className="flex flex-wrap items-end justify-between gap-6">
-          <h2 className="max-w-xl font-display text-3xl font-semibold leading-tight tracking-tight sm:text-5xl">What we&apos;re building next</h2>
+          <h2 className="max-w-xl font-display text-3xl font-semibold leading-tight tracking-tight sm:text-5xl">Upcoming features</h2>
           <p className="max-w-sm text-muted">
-            None of this is live yet. It&apos;s the plan, in the order we expect to build it. What you see above is what works today.
+            None of this is live yet. These are the features coming next, in the order we expect to build them. What you see above works today.
           </p>
         </div>
 
@@ -115,7 +110,7 @@ export function Roadmap() {
                     <span className="grid h-10 w-10 place-items-center rounded-xl border border-line bg-[var(--color-ink)] text-fg transition group-hover:bg-[var(--color-accent)]">
                       <f.icon size={20} />
                     </span>
-                    <span className="rounded-full border border-line px-2 py-0.5 font-mono text-[10px] uppercase tracking-wider text-muted">Planned</span>
+                    <span className="rounded-full border border-line px-2 py-0.5 font-mono text-[10px] uppercase tracking-wider text-muted">Upcoming</span>
                   </div>
                   <h3 className="mt-6 font-display text-lg font-medium text-fg">{f.t}</h3>
                   <p className="mt-2 text-sm leading-relaxed text-muted">{f.d}</p>
