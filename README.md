@@ -49,11 +49,16 @@ Rules the server enforces:
 
 | Configuration | Store | Notes |
 |---|---|---|
-| `UPSTASH_REDIS_REST_URL` + `UPSTASH_REDIS_REST_TOKEN` (or `KV_REST_API_URL` + `KV_REST_API_TOKEN`) | Redis over REST | Recommended on Vercel. Add the Upstash Redis integration from the Vercel Marketplace. |
+| `UPSTASH_REDIS_REST_URL` + `UPSTASH_REDIS_REST_TOKEN` (or `KV_REST_API_URL` + `KV_REST_API_TOKEN`) | Redis over REST | Works on Vercel too. Add the Upstash Redis integration from the Vercel Marketplace. |
+| `DATABASE_URL` (or `POSTGRES_URL`) | Postgres over HTTPS (Neon) | Used on the live site. Add the Neon integration in Vercel Storage and connect it to the project; it sets the variable. The table is created on first use. Every server instance shares it, so a project made in one place is visible everywhere, immediately. |
 | `DATA_DIR` | JSON files in that folder | For a server or container with a persistent disk. |
 | Neither | JSON files in `./.data` (development) or the OS temp folder (production) | Not durable on serverless hosting. |
 
-On a production deployment with no durable store, **registration is switched off** (the API answers 503 and says why) and a banner warns signed-in users. Demo accounts keep working because they can be rebuilt on demand. Configure Redis before inviting real users.
+On a production deployment with no durable store, **registration is switched off** (the API answers 503 and says why) and a banner warns signed-in users. Demo accounts keep working because they can be rebuilt on demand. Connect Postgres or Redis before inviting real users.
+
+## Live updates
+
+The portals check for changes every few seconds and when the tab regains focus. A request a client submits shows up in the freelancer's inbox without reloading the page, and the client sees it assigned once a freelancer takes it. A project that is not in the loaded list is fetched from the server directly, so a link never lands on "Project not found" just because the list is out of date.
 
 ## Environment variables
 
