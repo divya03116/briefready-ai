@@ -2,7 +2,7 @@
 import Link from "next/link";
 import { useParams, useSearchParams } from "next/navigation";
 import { ArrowLeft, CalendarDays, Wallet } from "lucide-react";
-import { Suspense, useState } from "react";
+import { Suspense, useEffect, useState } from "react";
 import { Deliverables } from "@/components/freelancer/Deliverables";
 import { BriefTab, OverviewTab, RequirementsTab } from "@/components/freelancer/ProjectTabs";
 import { QuestionsPanel } from "@/components/freelancer/Questions";
@@ -17,10 +17,18 @@ type Tab = (typeof TABS)[number][0];
 function Workspace() {
   const { id } = useParams<{ id: string }>();
   const wanted = useSearchParams().get("tab") as Tab | null;
-  const { project: find } = usePortal();
+  const { project: find, ensure } = usePortal();
   const p = find(id);
+  const [looked, setLooked] = useState(false);
+  useEffect(() => {
+    if (find(id)) return;
+    let live = true;
+    void ensure(id).finally(() => live && setLooked(true));
+    return () => { live = false; };
+  }, [id, find, ensure]);
   const [tab, setTab] = useState<Tab>(wanted && TABS.some(([t]) => t === wanted) ? wanted : "overview");
 
+  if (!p && !looked) return <PageSkeleton />;
   if (!p) return <Empty title="Project not found" body="It may have been removed, or it belongs to another account." action={<Link href="/freelancer/projects" className="btn-primary">Back to projects</Link>} />;
   const answered = p.questions.filter((q) => q.status === "answered").length;
 

@@ -1,6 +1,7 @@
 /**
- * A tiny document store with two backends:
+ * A tiny document store with three backends:
  *  - Redis over REST (Upstash / Vercel KV) when UPSTASH_REDIS_REST_URL or KV_REST_API_URL is set. Durable.
+ *  - Postgres over HTTPS (Neon, through Vercel Storage) when DATABASE_URL is set. Durable and shared by every server instance.
  *  - A JSON file on disk otherwise. Durable when DATA_DIR points at a persistent disk or when running locally;
  *    on serverless hosts the disk is temporary, which `persistent` reports as false.
  */
@@ -9,7 +10,7 @@ import os from "node:os";
 import path from "node:path";
 
 export interface Store {
-  readonly kind: "redis" | "file" | "memory";
+  readonly kind: "redis" | "postgres" | "file" | "memory";
   readonly persistent: boolean;
   get<T>(coll: string, id: string): Promise<T | null>;
   put<T>(coll: string, id: string, doc: T): Promise<void>;
@@ -134,10 +135,68 @@ export class RedisRestStore implements Store {
   }
 }
 
+type Query = (text: string, params?: unknown[]) => Promise<Record<string, unknown>[]>;
+
+/** One table of JSON documents keyed by (collection, id). The table is created on first use. */
+export class PostgresStore implements Store {
+  kind = "postgres" as const;
+  persistent = true;
+  private ready?: Promise<void>;
+  constructor(private query: Query) {}
+  private init() {
+    this.ready ??= this.query(
+      "CREATE TABLE IF NOT EXISTS br_docs (coll text NOT NULL, id text NOT NULL, doc jsonb NOT NULL, updated_at timestamptz NOT NULL DEFAULT now(), PRIMARY KEY (coll, id))"
+    ).then(
+      () => undefined,
+      (err) => {
+        this.ready = undefined;
+        throw err;
+      }
+    );
+    return this.ready;
+  }
+  async get<T>(c: string, id: string) {
+    await this.init();
+    const rows = await this.query("SELECT doc FROM br_docs WHERE coll = $1 AND id = $2", [c, id]);
+    return rows[0] ? (rows[0].doc as T) : null;
+  }
+  async put<T>(c: string, id: string, doc: T) {
+    await this.init();
+    await this.query(
+      "INSERT INTO br_docs (coll, id, doc) VALUES ($1, $2, $3::jsonb) ON CONFLICT (coll, id) DO UPDATE SET doc = EXCLUDED.doc, updated_at = now()",
+      [c, id, JSON.stringify(doc)]
+    );
+  }
+  async del(c: string, id: string) {
+    await this.init();
+    await this.query("DELETE FROM br_docs WHERE coll = $1 AND id = $2", [c, id]);
+  }
+  async list<T>(c: string) {
+    await this.init();
+    const rows = await this.query("SELECT doc FROM br_docs WHERE coll = $1", [c]);
+    return rows.map((r) => r.doc as T);
+  }
+}
+
+function neonQuery(url: string): Query {
+  // Loaded on demand so local runs without a database never touch the driver.
+  let sql: ((text: string, params?: unknown[]) => Promise<unknown>) | undefined;
+  return async (text, params) => {
+    if (!sql) {
+      const { neon } = await import("@neondatabase/serverless");
+      const client = neon(url);
+      sql = (t, p) => client.query(t, p);
+    }
+    return (await sql(text, params)) as Record<string, unknown>[];
+  };
+}
+
 function create(): Store {
   const url = process.env.UPSTASH_REDIS_REST_URL || process.env.KV_REST_API_URL;
   const token = process.env.UPSTASH_REDIS_REST_TOKEN || process.env.KV_REST_API_TOKEN;
   if (url && token) return new RedisRestStore(url, token);
+  const pg = process.env.DATABASE_URL || process.env.POSTGRES_URL;
+  if (pg) return new PostgresStore(neonQuery(pg));
   const prod = process.env.NODE_ENV === "production";
   if (process.env.DATA_DIR) return new FileStore(process.env.DATA_DIR, true);
   return new FileStore(prod ? path.join(os.tmpdir(), "briefready-data") : path.join(process.cwd(), ".data"), !prod);

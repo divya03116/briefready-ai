@@ -2,13 +2,13 @@
 import Link from "next/link";
 import { useParams } from "next/navigation";
 import { ArrowLeft, CalendarDays, MessageCircleQuestion, Wallet } from "lucide-react";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { BriefReview } from "@/components/client/BriefReview";
 import { QuestionAnswer } from "@/components/client/QuestionAnswer";
 import { ActivityFeed } from "@/components/portal/ActivityFeed";
 import { FileList, UploadButton } from "@/components/portal/Files";
 import { usePortal } from "@/components/portal/PortalProvider";
-import { Card, Empty, Progress, StatusBadge } from "@/components/portal/ui";
+import { Card, Empty, PageSkeleton, Progress, StatusBadge } from "@/components/portal/ui";
 import { PROJECT_TYPE_LABEL } from "@/lib/core/types";
 import { progressOf } from "@/lib/portal/types";
 
@@ -16,10 +16,18 @@ const TABS = ["Brief", "Questions", "Progress", "Files", "Activity"] as const;
 
 export default function ClientProject() {
   const { id } = useParams<{ id: string }>();
-  const { project: find } = usePortal();
+  const { project: find, ensure } = usePortal();
   const p = find(id);
+  const [looked, setLooked] = useState(false);
+  useEffect(() => {
+    if (find(id)) return;
+    let live = true;
+    void ensure(id).finally(() => live && setLooked(true));
+    return () => { live = false; };
+  }, [id, find, ensure]);
   const [tab, setTab] = useState<(typeof TABS)[number]>(() => (p?.status === "awaiting_client" || p?.versions.length ? "Brief" : "Questions"));
 
+  if (!p && !looked) return <PageSkeleton />;
   if (!p) return <Empty title="Project not found" body="It may have been removed, or it belongs to a different account." action={<Link href="/client/projects" className="btn-primary">Back to projects</Link>} />;
   const open = p.questions.filter((q) => q.status === "sent").length;
 

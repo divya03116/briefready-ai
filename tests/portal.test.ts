@@ -3,7 +3,7 @@ import { buildReview } from "@/lib/core/pipeline";
 import { createDemoSession, demoIds, ensureDemo } from "@/lib/server/demo";
 import { HttpError } from "@/lib/server/http";
 import { acceptInvite, applyAction, cleanDoc, createProject, getFor, listFor, previewInvite } from "@/lib/server/projects";
-import { MemoryStore, RedisRestStore, setStore } from "@/lib/server/store";
+import { MemoryStore, PostgresStore, RedisRestStore, setStore } from "@/lib/server/store";
 import { signToken, verifyToken } from "@/lib/server/token";
 import type { UserDoc } from "@/lib/server/auth";
 import { SAMPLES } from "@/lib/samples";
@@ -276,5 +276,40 @@ describe("redis store", () => {
     expect(await s.get("projects", "a")).toBeNull();
     expect(calls[0][0]).toBe("HSET");
     expect(s.persistent).toBe(true);
+  });
+});
+
+describe("postgres store", () => {
+  it("creates its table once and reads, writes, lists and deletes documents", async () => {
+    const rows = new Map<string, unknown>();
+    const seen: string[] = [];
+    const query = async (text: string, params: unknown[] = []) => {
+      seen.push(text.split(" ").slice(0, 3).join(" "));
+      if (text.startsWith("CREATE TABLE")) return [];
+      if (text.startsWith("INSERT")) { rows.set(`${params[0]}/${params[1]}`, JSON.parse(String(params[2]))); return []; }
+      if (text.startsWith("DELETE")) { rows.delete(`${params[0]}/${params[1]}`); return []; }
+      if (text.includes("AND id")) { const v = rows.get(`${params[0]}/${params[1]}`); return v ? [{ doc: v }] : []; }
+      return [...rows].filter(([k]) => k.startsWith(`${params[0]}/`)).map(([, doc]) => ({ doc }));
+    };
+    const s = new PostgresStore(query);
+    await s.put("projects", "a", { n: 1 });
+    await s.put("projects", "b", { n: 2 });
+    await s.put("users", "u", { n: 3 });
+    expect(await s.get("projects", "a")).toEqual({ n: 1 });
+    expect(await s.list("projects")).toHaveLength(2);
+    await s.del("projects", "a");
+    expect(await s.get("projects", "a")).toBeNull();
+    expect(seen.filter((t) => t.startsWith("CREATE")).length).toBe(1);
+    expect(s.persistent).toBe(true);
+  });
+
+  it("retries the table setup after a failed first attempt", async () => {
+    let n = 0;
+    const s = new PostgresStore(async (text) => {
+      if (text.startsWith("CREATE") && n++ === 0) throw new Error("db asleep");
+      return [];
+    });
+    await expect(s.get("a", "b")).rejects.toThrow("db asleep");
+    await expect(s.get("a", "b")).resolves.toBeNull();
   });
 });

@@ -17,6 +17,8 @@ interface Ctx {
   create: (input: Record<string, unknown>) => Promise<ProjectDoc>;
   merge: (p: ProjectDoc) => void;
   project: (id: string) => ProjectDoc | undefined;
+  /** Fetch one project straight from the server when it is not in the list yet. Resolves to what it found. */
+  ensure: (id: string) => Promise<ProjectDoc | undefined>;
 }
 
 const PortalCtx = createContext<Ctx | null>(null);
@@ -45,7 +47,9 @@ function Inner({ user, initial, storage, children }: { user: PublicUser; initial
   const reload = useCallback(async () => {
     setRefreshing(true);
     try {
-      setData(await api<ProjectsPayload>("/api/projects"));
+      const next = await api<ProjectsPayload>("/api/projects");
+      last.current = JSON.stringify(next);
+      setData(next);
     } catch {
       /* keep what we have */
     } finally {
@@ -53,12 +57,32 @@ function Inner({ user, initial, storage, children }: { user: PublicUser; initial
     }
   }, []);
 
-  // Pick up the other side's changes when the tab regains focus.
+  // Live updates: poll while the tab is open, and refresh the moment it regains focus.
+  // The state only changes when the server's answer is different, so nothing flickers.
+  const last = useRef(JSON.stringify(initial));
+  const poll = useCallback(async () => {
+    if (document.visibilityState !== "visible" || busy.current) return;
+    try {
+      const next = await api<ProjectsPayload>("/api/projects");
+      const key = JSON.stringify(next);
+      if (key !== last.current && !busy.current) {
+        last.current = key;
+        setData(next);
+      }
+    } catch {
+      /* try again on the next tick */
+    }
+  }, []);
   useEffect(() => {
-    const on = () => document.visibilityState === "visible" && !busy.current && void reload();
-    document.addEventListener("visibilitychange", on);
-    return () => document.removeEventListener("visibilitychange", on);
-  }, [reload]);
+    const id = setInterval(() => void poll(), 4000);
+    document.addEventListener("visibilitychange", poll);
+    window.addEventListener("focus", poll);
+    return () => {
+      clearInterval(id);
+      document.removeEventListener("visibilitychange", poll);
+      window.removeEventListener("focus", poll);
+    };
+  }, [poll]);
 
   const merge = useCallback((p: ProjectDoc) => {
     setData((d) => ({ ...d, projects: d.projects.some((x) => x.id === p.id) ? d.projects.map((x) => (x.id === p.id ? p : x)) : [p, ...d.projects], inbox: d.inbox.filter((i) => i.id !== p.id) }));
@@ -81,6 +105,19 @@ function Inner({ user, initial, storage, children }: { user: PublicUser; initial
     [merge, notify]
   );
 
+  const ensure: Ctx["ensure"] = useCallback(
+    async (id) => {
+      try {
+        const res = await api<{ project: ProjectDoc }>(`/api/projects/${encodeURIComponent(id)}`);
+        merge(res.project);
+        return res.project;
+      } catch {
+        return undefined;
+      }
+    },
+    [merge]
+  );
+
   const create: Ctx["create"] = useCallback(
     async (input) => {
       const res = await api<{ project: ProjectDoc }>("/api/projects", input);
@@ -91,8 +128,8 @@ function Inner({ user, initial, storage, children }: { user: PublicUser; initial
   );
 
   const value = useMemo<Ctx>(
-    () => ({ user, projects: data.projects, inbox: data.inbox, refreshing, storage, reload, act, create, merge, project: (id) => data.projects.find((p) => p.id === id) }),
-    [user, data, refreshing, storage, reload, act, create, merge]
+    () => ({ user, projects: data.projects, inbox: data.inbox, refreshing, storage, reload, act, create, merge, ensure, project: (id) => data.projects.find((p) => p.id === id) }),
+    [user, data, refreshing, storage, reload, act, create, merge, ensure]
   );
   return <PortalCtx.Provider value={value}>{children}</PortalCtx.Provider>;
 }
