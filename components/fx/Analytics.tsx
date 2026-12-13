@@ -13,6 +13,13 @@ const config = {
 export function Analytics() {
   useEffect(() => {
     if (!config.apiKey || !config.appId) return;
+    // The analytics SDK fetches its settings in the background. If Google Analytics isn't switched on for the
+    // Firebase project yet, that fetch is rejected; it must never surface as an error on the page.
+    const quiet = (e: PromiseRejectionEvent) => {
+      const code = String((e.reason as { code?: string } | undefined)?.code ?? "");
+      if (code.startsWith("analytics/") || code.startsWith("installations/")) e.preventDefault();
+    };
+    window.addEventListener("unhandledrejection", quiet);
     void (async () => {
       const [{ getApps, initializeApp }, { initializeAnalytics, isSupported }] = await Promise.all([
         import("firebase/app"),
@@ -23,6 +30,7 @@ export function Analytics() {
         config: { allow_google_signals: false, allow_ad_personalization_signals: false },
       });
     })().catch(() => {});
+    return () => window.removeEventListener("unhandledrejection", quiet);
   }, []);
   return null;
 }
