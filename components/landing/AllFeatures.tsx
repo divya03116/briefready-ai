@@ -89,8 +89,10 @@ export function AllFeatures() {
   return (
     <section id="all-features" className="relative py-24">
       <div className="mx-auto max-w-7xl px-4 sm:px-6">
-        <h2 className="max-w-2xl font-display text-3xl font-semibold leading-tight tracking-tight sm:text-5xl">Everything in BriefReady</h2>
-        <p className="mt-4 max-w-xl text-muted">Every item here works today. Open a demo account to try any of them.</p>
+        <h2 className="max-w-2xl font-display text-3xl font-semibold leading-tight tracking-tight sm:text-5xl">All the features in BriefReady</h2>
+        <p className="mt-4 max-w-2xl text-muted">
+          A feature only gets on this list once it works. Below is everything BriefReady can do today, grouped by who uses it, so you can see what you get before you sign up. Open a demo account to try any feature yourself.
+        </p>
 
         <div className="mt-12 grid gap-6 md:grid-cols-2 lg:grid-cols-3">
           {GROUPS.map((g, i) => (
