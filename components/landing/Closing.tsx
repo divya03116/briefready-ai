@@ -62,12 +62,10 @@ export function CallToAction() {
   );
 }
 
-const TEAM = ["Kirtan Ladani", "Divya Akbari", "Kavya Kansagara", "Dhwani Padaliya"];
-
 export function Footer() {
   return (
     <footer className="border-t border-line">
-      <div className="mx-auto grid max-w-7xl gap-10 px-4 py-14 sm:px-6 md:grid-cols-[1.4fr_1fr_1fr_1fr]">
+      <div className="mx-auto grid max-w-7xl gap-10 px-4 py-14 sm:px-6 md:grid-cols-[1.4fr_1fr_1fr]">
         <div>
           <Logo />
           <p className="mt-4 max-w-xs text-sm leading-relaxed text-muted">
@@ -93,14 +91,6 @@ export function Footer() {
             <li><a className="hover:text-fg" href="#faq">FAQ</a></li>
           </ul>
         </nav>
-        <div className="text-sm">
-          <p className="font-medium text-fg">Team IDEONIX</p>
-          <ul className="mt-4 space-y-2 text-muted">
-            {TEAM.map((t) => (
-              <li key={t}>{t}</li>
-            ))}
-          </ul>
-        </div>
       </div>
       <div className="border-t border-line">
         <p className="mx-auto max-w-7xl px-4 py-6 text-xs text-muted sm:px-6">© 2026 Team IDEONIX. The AI output is a draft, so check each point with your client.</p>
