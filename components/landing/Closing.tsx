@@ -94,7 +94,7 @@ export function Footer() {
           </ul>
         </nav>
         <div className="text-sm">
-          <p className="font-medium text-fg">Team IDEONIX</p>
+          <p className="font-medium text-fg"><a href="#team" className="hover:underline">Team IDEONIX</a></p>
           <ul className="mt-4 space-y-2 text-muted">
             {TEAM.map((t) => (
               <li key={t}>{t}</li>
