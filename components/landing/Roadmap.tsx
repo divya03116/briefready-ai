@@ -27,7 +27,7 @@ export function Roadmap() {
     <section id="roadmap" className="relative py-28">
       <div className="mx-auto max-w-7xl px-4 sm:px-6">
         <div className="flex flex-wrap items-end justify-between gap-6">
-          <h2 className="max-w-xl font-display text-3xl font-semibold leading-tight tracking-tight sm:text-5xl">New features</h2>
+          <h2 className="max-w-xl font-display text-3xl font-semibold leading-tight tracking-tight sm:text-5xl">New features are live now</h2>
           <p className="max-w-sm text-muted">Three tools for the work that starts after a brief is approved. Try them in the demo.</p>
         </div>
 
@@ -45,7 +45,7 @@ export function Roadmap() {
                 <span className="grid h-10 w-10 place-items-center rounded-xl border border-line bg-[var(--color-ink)] text-fg transition group-hover:bg-[var(--color-accent)]">
                   <f.icon size={20} />
                 </span>
-                <span className="rounded-full border border-ok/50 bg-ok/12 px-2 py-0.5 font-mono text-[10px] uppercase tracking-wider text-[#1f6a4e]">New</span>
+                <span className="rounded-full border border-ok/50 bg-ok/12 px-2 py-0.5 font-mono text-[10px] uppercase tracking-wider text-[#1f6a4e]">Live now</span>
               </div>
               <h3 className="mt-6 font-display text-lg font-medium text-fg">{f.t}</h3>
               <p className="mt-2 text-sm leading-relaxed text-muted">{f.d}</p>
