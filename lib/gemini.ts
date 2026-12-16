@@ -129,3 +129,41 @@ export async function extractWithGemini(
   }
   throw lastError instanceof Error ? lastError : new Error("AI extraction failed");
 }
+
+const AUDIO_MIME: Record<string, string> = {
+  opus: "audio/ogg", ogg: "audio/ogg", oga: "audio/ogg", mp3: "audio/mpeg", mpeg: "audio/mpeg", wav: "audio/wav",
+  m4a: "audio/mp4", mp4: "audio/mp4", aac: "audio/aac", flac: "audio/flac", webm: "audio/webm", amr: "audio/amr", "3gp": "audio/3gpp",
+};
+
+/** Works out the audio type from the file name when the browser sends a generic one. */
+export function audioMime(name: string, given: string): string | null {
+  const ext = name.toLowerCase().split(".").pop() ?? "";
+  if (given.startsWith("audio/") && given !== "audio/x-m4a") return given === "audio/opus" ? "audio/ogg" : given;
+  return AUDIO_MIME[ext] ?? (given === "audio/x-m4a" ? "audio/mp4" : null);
+}
+
+const TRANSCRIBE_INSTRUCTION = `Transcribe this voice note exactly as spoken.
+The speaker may use Hindi, English or a mix of both (Hinglish). Write Hindi words in Latin letters, the way a person would type them in a chat, for example "mujhe ek website chahiye, budget 15 hazaar tak hai".
+Write numbers as the speaker said them. Do not translate, summarise, correct or add anything. Do not add speaker labels or comments.
+If there is no speech, answer with an empty string.`;
+
+export async function transcribeWithGemini(apiKey: string, audio: Uint8Array, mime: string, preferredModel?: string): Promise<{ text: string; model: string }> {
+  const ai = new GoogleGenAI({ apiKey });
+  const models = [preferredModel, ...DEFAULT_MODELS].filter((m, i, arr): m is string => !!m && arr.indexOf(m) === i);
+  const data = Buffer.from(audio).toString("base64");
+  let lastError: unknown;
+  for (const model of models) {
+    try {
+      const response = await ai.models.generateContent({
+        model,
+        contents: [{ role: "user", parts: [{ text: TRANSCRIBE_INSTRUCTION }, { inlineData: { mimeType: mime, data } }] }],
+        config: { temperature: 0 },
+      });
+      return { text: (response.text ?? "").trim(), model };
+    } catch (err) {
+      lastError = err;
+      if (!isModelNotFound(err)) throw err;
+    }
+  }
+  throw lastError instanceof Error ? lastError : new Error("Transcription failed");
+}

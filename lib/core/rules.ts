@@ -3,6 +3,7 @@ import type { Category, Label, Point, ProjectType } from "./types";
 import { uid } from "./types";
 import { VAGUE_TERMS } from "./vague";
 import { contains, overlaps } from "./quote";
+import { digitiseCount, findHinglishContent, findHinglishDates, findHinglishMoney } from "./hinglish";
 
 /**
  * Rule engine (step 02). Deterministic and testable; it also keeps the app
@@ -13,7 +14,7 @@ import { contains, overlaps } from "./quote";
 const L = "[\\p{L}\\p{N}_]";
 const bound = (p: string, flags = "giu") => new RegExp(`(?<!${L})(?:${p})(?!${L})`, flags);
 
-interface Draft {
+export interface Draft {
   label: Label;
   category: Category;
   title: string;
@@ -45,7 +46,7 @@ const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
 // ---------- Project subject ----------
 const PROJECT_CORE =
   "(?:(?:e-?commerce|online|business|company|personal|portfolio|static|wordpress|shopify|simple|small)\\s+)?" +
-  "(?:web\\s?site|web\\s?app(?:lication)?|landing page|online (?:store|shop)|mobile app(?:lication)?|android app|ios app|app|application|portal|logo|brand identity|social media posts?|poster|brochure|presentation|software|dashboard)";
+  "(?:web\\s?site|web\\s?app(?:lication)?|landing page|online (?:store|shop)|mobile app(?:lication)?|android app|ios app|app|application|portal|logo|brand identity|social media posts?|poster|brochure|flyers?|banners?|pamphlets?|(?:visiting|business|invitation|wedding) cards?|catalogue|thumbnails?|packaging|reels?|presentation|software|dashboard)";
 const PROJECT_RE = bound(PROJECT_CORE);
 const OWNER_NOUNS = new Set([
   "studio", "shop", "store", "business", "company", "startup", "restaurant", "clinic", "salon",
@@ -139,7 +140,7 @@ const PLATFORMS: [string, string][] = [
 ];
 
 const PAGES_RE = bound(
-  "(?:\\d{1,3}|one|two|three|four|five|six|seven|eight|nine|ten)(?:\\s*(?:-|to)\\s*\\d{1,3})?[ -]?(?:[\\p{L}]+\\s+){0,2}?(?:pages?|screens?|sections?|posts?|reels?|banners?|logos?|videos?|products?|designs?|flyers?|slides?|illustrations?|articles?)"
+  "(?:\\d{1,3}|one|two|three|four|five|six|seven|eight|nine|ten|ek|teen|char|chaar|paanch|panch|chhe|saat|aath|nau|bees|do(?=\\s+(?:pages?|screens?|sections?|posts?|reels?|banners?|logos?|videos?|designs?|flyers?|slides?)))(?:\\s*(?:-|to)\\s*\\d{1,3})?[ -]?(?:[\\p{L}]+\\s+){0,2}?(?:pages?|screens?|sections?|posts?|reels?|banners?|logos?|videos?|products?|designs?|flyers?|slides?|illustrations?|articles?|posters?|brochures?|pamphlets?|thumbnails?|(?:visiting|business|invitation|wedding) cards?)"
 );
 
 const MONEY_RE =
@@ -289,15 +290,22 @@ export function runRules(text: string, _type: ProjectType, now = new Date()): Po
     drafts.push({
       label: "confirmed",
       category: "deliverable",
-      title: cap(m[0].trim()),
+      title: cap(digitiseCount(m[0].trim())),
       span: [m.index ?? 0, (m.index ?? 0) + m[0].length],
       kind: "pages",
     });
   }
 
-  const money = findMoney(text).filter((d) => !drafts.some((x) => x.kind === "pages" && overlaps(x.span, d.span)));
-  drafts.push(...money);
-  drafts.push(...findDates(text, now, drafts.filter((d) => d.kind === "money" || d.kind === "pages")));
+  drafts.push(...findHinglishContent(text).filter((d) => !drafts.some((x) => x.kind === "content" && overlaps(x.span, d.span))));
+
+  const hiMoney = findHinglishMoney(text).filter((d) => !drafts.some((x) => x.kind === "pages" && overlaps(x.span, d.span)));
+  const money = findMoney(text).filter(
+    (d) => !drafts.some((x) => x.kind === "pages" && overlaps(x.span, d.span)) && !hiMoney.some((x) => overlaps(x.span, d.span))
+  );
+  drafts.push(...hiMoney, ...money);
+  const hiDates = findHinglishDates(text, now).filter((d) => !drafts.some((x) => (x.kind === "money" || x.kind === "pages") && overlaps(x.span, d.span)));
+  drafts.push(...hiDates);
+  drafts.push(...findDates(text, now, drafts.filter((d) => d.kind === "money" || d.kind === "pages" || d.kind === "date")));
 
   // Vague terms and hedges (one point per term, first occurrence).
   for (const v of VAGUE_TERMS) {

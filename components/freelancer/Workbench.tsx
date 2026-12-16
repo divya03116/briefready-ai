@@ -19,7 +19,7 @@ const STEPS: { id: Step; label: string }[] = [{ id: "paste", label: "Request" },
 
 /** The existing analyse → review → brief flow, with a "save as project" step at the end. */
 export function Workbench() {
-  const { create, act } = usePortal();
+  const { create, act, user } = usePortal();
   const notify = useToast();
   const router = useRouter();
   const [session, setSession] = useState<Session>(() => newSession());
@@ -103,7 +103,7 @@ export function Workbench() {
 
       <AnimatePresence mode="wait">
         <motion.div key={session.step} initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -8 }} transition={{ duration: 0.25 }}>
-          {session.step === "paste" && <PasteStep portal request={session.request} projectType={session.projectType} mask={session.mask} loading={loading} error={error} onChange={(p) => { setError(null); patch(p); }} onAnalyze={analyze} />}
+          {session.step === "paste" && <PasteStep portal myName={user.name} request={session.request} projectType={session.projectType} mask={session.mask} loading={loading} error={error} onChange={(p) => { setError(null); patch(p); }} onAnalyze={analyze} />}
           {session.step === "review" && session.review && <ReviewStep review={session.review} onPoints={(points) => patch({ review: { ...session.review!, points } })} onGenerate={generate} onBack={() => patch({ step: "paste" })} />}
           {session.step === "brief" && session.brief && session.questions && (
             <BriefStep

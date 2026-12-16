@@ -12,7 +12,7 @@ export function ProjectCard({ p, role, i = 0 }: { p: ProjectDoc; role: Role; i?:
   const reduce = useReducedMotion();
   const other = role === "client" ? p.freelancerName : p.clientName;
   return (
-    <motion.article layout initial={reduce ? false : { opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, scale: 0.97 }} transition={{ delay: Math.min(i, 8) * 0.04, duration: 0.35 }} whileHover={reduce ? undefined : { y: -4 }} className="glass flex flex-col rounded-2xl p-4 sm:p-5">
+    <motion.article layout initial={reduce ? false : { opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, scale: 0.97 }} transition={{ delay: Math.min(i, 8) * 0.04, duration: 0.35 }} whileHover={reduce ? undefined : { y: -4 }} className="glass relative flex cursor-pointer flex-col rounded-2xl p-4 focus-within:ring-2 focus-within:ring-[#1c1b19]/40 sm:p-5">
       <div className="flex items-start justify-between gap-3">
         <div className="min-w-0">
           <p className="font-mono text-[11px] font-semibold uppercase tracking-[0.14em] text-muted">{PROJECT_TYPE_LABEL[p.type]}</p>
@@ -27,7 +27,7 @@ export function ProjectCard({ p, role, i = 0 }: { p: ProjectDoc; role: Role; i?:
       </dl>
       <div className="mt-5 flex items-center justify-between gap-3 border-t border-line pt-3">
         <span className="text-xs text-muted">Updated {ago(p.updatedAt)}</span>
-        <Link href={`/${role}/projects/${p.id}`} className="inline-flex items-center gap-1 text-sm font-semibold underline-offset-4 hover:underline" aria-label={`View ${p.name}`}>
+        <Link href={`/${role}/projects/${p.id}`} className="inline-flex items-center gap-1 text-sm font-semibold underline-offset-4 after:absolute after:inset-0 after:rounded-2xl after:content-[''] hover:underline focus-visible:outline-none" aria-label={`View ${p.name}`}>
           View project <ArrowUpRight size={15} />
         </Link>
       </div>

@@ -4,15 +4,18 @@ import { useParams } from "next/navigation";
 import { ArrowLeft, CalendarDays, MessageCircleQuestion, Wallet } from "lucide-react";
 import { useEffect, useState } from "react";
 import { BriefReview } from "@/components/client/BriefReview";
+import { ChangeDecision } from "@/components/client/ChangeDecision";
 import { QuestionAnswer } from "@/components/client/QuestionAnswer";
+import { QuoteReview } from "@/components/client/QuoteReview";
 import { ActivityFeed } from "@/components/portal/ActivityFeed";
 import { FileList, UploadButton } from "@/components/portal/Files";
 import { usePortal } from "@/components/portal/PortalProvider";
 import { Card, Empty, PageSkeleton, Progress, StatusBadge } from "@/components/portal/ui";
 import { PROJECT_TYPE_LABEL } from "@/lib/core/types";
-import { progressOf } from "@/lib/portal/types";
+import { progressOf, waitingOnClient } from "@/lib/portal/types";
 
-const TABS = ["Brief", "Questions", "Progress", "Files", "Activity"] as const;
+const ALL_TABS = ["Brief", "Questions", "Changes", "Quote", "Progress", "Files", "Activity"] as const;
+type Tab = (typeof ALL_TABS)[number];
 
 export default function ClientProject() {
   const { id } = useParams<{ id: string }>();
@@ -25,11 +28,19 @@ export default function ClientProject() {
     void ensure(id).finally(() => live && setLooked(true));
     return () => { live = false; };
   }, [id, find, ensure]);
-  const [tab, setTab] = useState<(typeof TABS)[number]>(() => (p?.status === "awaiting_client" || p?.versions.length ? "Brief" : "Questions"));
+  const [tab, setTab] = useState<Tab>(() => {
+    const w = p ? waitingOnClient(p) : null;
+    if (w?.quote) return "Quote";
+    if (w?.changes) return "Changes";
+    return p?.status === "awaiting_client" || p?.versions.length ? "Brief" : "Questions";
+  });
 
   if (!p && !looked) return <PageSkeleton />;
   if (!p) return <Empty title="Project not found" body="It may have been removed, or it belongs to a different account." action={<Link href="/client/projects" className="btn-primary">Back to projects</Link>} />;
   const open = p.questions.filter((q) => q.status === "sent").length;
+  const wait = waitingOnClient(p);
+  const changes = [...(p.changeRequests ?? [])].sort((a, b) => b.createdAt - a.createdAt);
+  const TABS = ALL_TABS.filter((t) => (t === "Changes" ? changes.length > 0 : t === "Quote" ? !!p.quote : true));
 
   return (
     <div>
@@ -53,7 +64,7 @@ export default function ClientProject() {
       <div role="tablist" aria-label="Project sections" className="mt-6 flex gap-1 overflow-x-auto border-b border-line">
         {TABS.map((t) => (
           <button key={t} role="tab" aria-selected={tab === t} onClick={() => setTab(t)} className={`relative whitespace-nowrap px-4 py-2.5 text-sm font-semibold transition ${tab === t ? "text-fg" : "text-muted hover:text-fg"}`}>
-            {t}{t === "Questions" && open > 0 && <span className="ml-1.5 rounded-full bg-miss px-1.5 text-[11px] text-white">{open}</span>}
+            {t}{t === "Questions" && open > 0 && <span className="ml-1.5 rounded-full bg-miss px-1.5 text-[11px] text-white">{open}</span>}{((t === "Changes" && wait.changes > 0) || (t === "Quote" && wait.quote > 0)) && <span className="ml-1.5 rounded-full bg-miss px-1.5 text-[11px] text-white">{t === "Changes" ? wait.changes : 1}</span>}
             {tab === t && <span className="absolute inset-x-2 -bottom-px h-[3px] rounded-full bg-[var(--color-accent)] shadow-[0_0_0_1px_#1c1b19]" />}
           </button>
         ))}
@@ -66,6 +77,8 @@ export default function ClientProject() {
             <ul className="space-y-3">{p.questions.map((q) => <QuestionAnswer key={q.id} project={p} q={q} />)}</ul>
           )
         )}
+        {tab === "Changes" && <div className="space-y-4">{changes.map((c) => <ChangeDecision key={c.id} project={p} cr={c} />)}</div>}
+        {tab === "Quote" && p.quote && <QuoteReview project={p} />}
         {tab === "Progress" && (
           <div className="space-y-4">
             <Card>

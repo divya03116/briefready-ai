@@ -5,29 +5,30 @@ import {
 } from "lucide-react";
 
 type Item = { icon: LucideIcon; t: string; d: string; big?: boolean };
-type Phase = { id: string; label: string; note: string; items: Item[] };
+type Phase = { id: string; label: string; note: string; live?: boolean; items: Item[] };
 
 const PHASES: Phase[] = [
   {
     id: "next",
-    label: "Upcoming: next",
-    note: "Building these first",
+    label: "New: live now",
+    note: "Try them in the demo",
+    live: true,
     items: [
       {
         icon: GitCompareArrows,
         t: "Scope change detector",
-        d: "Compares a client's new message with the approved brief and drafts a change request with the extra time and cost.",
+        d: "Paste a client's new message. BriefReady compares it with the approved brief, shows what is new or changed, and drafts a change request with the extra time and cost.",
         big: true,
       },
       {
         icon: FileSignature,
         t: "Quote and agreement from the brief",
-        d: "Turns an approved brief into a fixed-price quote with milestones and a PDF agreement.",
+        d: "Turns an approved brief into a fixed-price quote with milestones. The client accepts it online, and both sides can download the PDF agreement.",
       },
       {
         icon: Mic,
         t: "Voice notes and chat imports",
-        d: "Transcribes WhatsApp voice notes, email threads and call recordings.",
+        d: "Import a WhatsApp chat, an email thread or a call transcript, dictate with your microphone, or upload a voice note. Hindi, English and Hinglish are all read.",
       },
     ],
   },
@@ -84,9 +85,9 @@ export function Roadmap() {
     <section id="roadmap" className="relative py-28">
       <div className="mx-auto max-w-7xl px-4 sm:px-6">
         <div className="flex flex-wrap items-end justify-between gap-6">
-          <h2 className="max-w-xl font-display text-3xl font-semibold leading-tight tracking-tight sm:text-5xl">Upcoming features</h2>
+          <h2 className="max-w-xl font-display text-3xl font-semibold leading-tight tracking-tight sm:text-5xl">New and upcoming features</h2>
           <p className="max-w-sm text-muted">
-            None of this is live yet. These are the features coming next, in the order we expect to build them. What you see above works today.
+            The first three are live now. The rest are coming, in the order we expect to build them.
           </p>
         </div>
 
@@ -110,7 +111,7 @@ export function Roadmap() {
                     <span className="grid h-10 w-10 place-items-center rounded-xl border border-line bg-[var(--color-ink)] text-fg transition group-hover:bg-[var(--color-accent)]">
                       <f.icon size={20} />
                     </span>
-                    <span className="rounded-full border border-line px-2 py-0.5 font-mono text-[10px] uppercase tracking-wider text-muted">Upcoming</span>
+                    <span className={`rounded-full border px-2 py-0.5 font-mono text-[10px] uppercase tracking-wider ${p.live ? "border-ok/50 bg-ok/12 text-[#1f6a4e]" : "border-line text-muted"}`}>{p.live ? "New" : "Upcoming"}</span>
                   </div>
                   <h3 className="mt-6 font-display text-lg font-medium text-fg">{f.t}</h3>
                   <p className="mt-2 text-sm leading-relaxed text-muted">{f.d}</p>

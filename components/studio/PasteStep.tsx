@@ -4,6 +4,7 @@ import { AlertCircle, Check, Globe, Layers, Loader2, ShieldCheck, Smartphone, Sp
 import { useEffect, useState } from "react";
 import type { ProjectType } from "@/lib/core/types";
 import { SAMPLES } from "@/lib/samples";
+import { ImportPanel } from "./ImportPanel";
 import { ProcessingViz } from "./ProcessingViz";
 
 export const MAX_CHARS = 6000;
@@ -26,9 +27,11 @@ interface Props {
   onAnalyze: () => void;
   /** Inside the freelancer workspace the privacy note describes saved projects instead of browser-only drafts. */
   portal?: boolean;
+  /** Signed-in user name, used to guess which chat participant is the client. */
+  myName?: string;
 }
 
-export function PasteStep({ request, projectType, mask, loading, error, onChange, onAnalyze, portal }: Props) {
+export function PasteStep({ request, projectType, mask, loading, error, onChange, onAnalyze, portal, myName }: Props) {
   const [stage, setStage] = useState(0);
   useEffect(() => {
     if (!loading) return setStage(0);
@@ -66,6 +69,10 @@ export function PasteStep({ request, projectType, mask, loading, error, onChange
           </div>
         </div>
 
+        <div className="mt-5">
+          <ImportPanel myName={myName} onUse={(t) => onChange({ request: (request.trim() ? `${request.trim()}\n${t}` : t).slice(0, MAX_CHARS + 200) })} />
+        </div>
+
         <label htmlFor="request" className="sr-only">
           Client request
         </label>
@@ -77,7 +84,7 @@ export function PasteStep({ request, projectType, mask, loading, error, onChange
             if ((e.ctrlKey || e.metaKey) && e.key === "Enter" && canRun) onAnalyze();
           }}
           placeholder="For example: Hi, we need a modern website for our bakery quickly. It should show our menu and have a contact form…"
-          className="field mt-5 h-64 resize-y font-sans text-[15px] leading-relaxed sm:h-72"
+          className="field mt-4 h-64 resize-y font-sans text-[15px] leading-relaxed sm:h-72"
         />
         <div className="mt-2 flex flex-wrap items-center justify-between gap-3 text-xs text-muted">
           <label className="flex cursor-pointer items-center gap-2">

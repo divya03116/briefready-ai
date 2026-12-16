@@ -6,10 +6,15 @@ import { z } from "zod";
 import type { PMNode } from "@/lib/core/export";
 import type { Point, Review } from "@/lib/core/types";
 import { uid } from "@/lib/core/types";
+import { locateQuote } from "@/lib/core/quote";
+import { compareToBrief, draftSummary, totalsFor } from "@/lib/core/scope";
+import { buildQuote, DEFAULT_TERMS, percentTotal, recalc } from "@/lib/core/pricing";
+import { DEFAULT_RATE } from "@/lib/core/estimate";
 import { reviewToDoc } from "@/lib/portal/briefDoc";
 import {
   latestVersion,
   type ActivityDoc,
+  type ChangeRequestDoc,
   type FileMeta,
   type InboxItem,
   type ProjectDoc,
@@ -40,7 +45,14 @@ export function viewFor(user: UserDoc, p: ProjectDoc): ProjectDoc {
   const { draft: _draft, review: _review, ...rest } = p;
   void _draft;
   void _review;
-  return { ...rest, questions: p.questions.filter((q) => q.status !== "draft") };
+  // Drafts of change requests and quotes stay with the freelancer until they are sent.
+  const quote = p.quote && p.quote.status !== "draft" ? p.quote : undefined;
+  return {
+    ...rest,
+    quote,
+    changeRequests: (p.changeRequests ?? []).filter((c) => c.status !== "draft"),
+    questions: p.questions.filter((q) => q.status !== "draft"),
+  };
 }
 
 const toInbox = (p: ProjectDoc): InboxItem => ({
@@ -176,11 +188,38 @@ export const ActionSchema = z.discriminatedUnion("action", [
   z.object({ action: z.literal("comment"), target: text(160), text: text(1000) }),
   z.object({ action: z.literal("request_changes"), version: z.number().int().positive(), note: text(1000, 3) }),
   z.object({ action: z.literal("approve"), version: z.number().int().positive() }),
+  z.object({ action: z.literal("change_create"), message: text(6000, 5), review: ReviewSchema, rate: z.number().min(0).max(1_000_000).optional() }),
+  z.object({
+    action: z.literal("change_update"),
+    id: z.string().max(60),
+    summary: text(2000).optional(),
+    rate: z.number().min(1).max(1_000_000).optional(),
+    items: z.array(z.object({ id: z.string().max(60), hours: z.number().min(0).max(2000).optional(), remove: z.boolean().optional() })).max(60).optional(),
+  }),
+  z.object({ action: z.literal("change_send"), id: z.string().max(60) }),
+  z.object({ action: z.literal("change_delete"), id: z.string().max(60) }),
+  z.object({ action: z.literal("change_decide"), id: z.string().max(60), decision: z.enum(["approve", "decline"]), note: z.string().trim().max(1000).optional() }),
+  z.object({ action: z.literal("quote_create"), rate: z.number().min(1).max(1_000_000).optional() }),
+  z.object({
+    action: z.literal("quote_update"),
+    rate: z.number().min(1).max(1_000_000).optional(),
+    lines: z.array(z.object({ id: z.string().max(60).optional(), text: text(200), hours: z.number().min(0).max(5000) })).min(1).max(40).optional(),
+    milestones: z
+      .array(z.object({ id: z.string().max(60).optional(), title: text(80), description: z.string().trim().max(300), percent: z.number().min(1).max(100), due: z.string().regex(/^\d{4}-\d{2}-\d{2}$/) }))
+      .min(1)
+      .max(8)
+      .optional(),
+    validUntil: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).optional(),
+    terms: z.array(text(300)).max(12).optional(),
+  }),
+  z.object({ action: z.literal("quote_send") }),
+  z.object({ action: z.literal("quote_withdraw") }),
+  z.object({ action: z.literal("quote_decide"), decision: z.enum(["accept", "decline"]), name: z.string().trim().max(80).optional(), note: z.string().trim().max(1000).optional() }),
 ]);
 export type Action = z.infer<typeof ActionSchema>;
 
-const FREELANCER_ONLY = new Set(["update_meta", "save_analysis", "save_draft", "submit_brief", "deliverable", "question", "create_invite", "claim"]);
-const CLIENT_ONLY = new Set(["answer", "request_changes", "approve"]);
+const FREELANCER_ONLY = new Set(["update_meta", "save_analysis", "save_draft", "submit_brief", "deliverable", "question", "create_invite", "claim", "change_create", "change_update", "change_send", "change_delete", "quote_create", "quote_update", "quote_send", "quote_withdraw"]);
+const CLIENT_ONLY = new Set(["answer", "request_changes", "approve", "change_decide", "quote_decide"]);
 
 /* ---------- create ---------- */
 
@@ -437,6 +476,146 @@ export async function applyAction(user: UserDoc, id: string, action: Action): Pr
         p.status = "changes_requested";
         log(p, user, `Asked for changes to brief version ${v.version}`);
       }
+      break;
+    }
+    case "change_create": {
+      const v = p.versions.find((x) => x.version === p.approvedVersion);
+      if (!v) throw new HttpError(409, "The client has not approved a brief yet. Change requests are compared against the approved brief.");
+      // The safety gate again: a point whose quote is not in the client's message is dropped.
+      const points = (action.review.points as Point[]).filter((pt) => pt.label === "missing" || (pt.quote && locateQuote(action.message, pt.quote).status !== "not_found"));
+      const cmp = compareToBrief(v.points, points);
+      const rate = action.rate && action.rate > 0 ? action.rate : p.quote?.rate ?? DEFAULT_RATE;
+      const totals = totalsFor(cmp.items, rate);
+      const list = (p.changeRequests ??= []);
+      const cr: ChangeRequestDoc = {
+        id: uid("cr"),
+        number: list.reduce((n, c) => Math.max(n, c.number), 0) + 1,
+        message: action.message,
+        baseVersion: v.version,
+        items: cmp.items,
+        rate,
+        ...totals,
+        summary: draftSummary({ items: cmp.items, rate, baseVersion: v.version, client: p.clientName?.split(" ")[0] }),
+        status: "draft",
+        createdAt: now,
+      };
+      list.push(cr);
+      extra = { changeId: cr.id };
+      log(p, user, `Compared a new client message with brief version ${v.version} (change request ${cr.number})`);
+      break;
+    }
+    case "change_update":
+    case "change_send":
+    case "change_delete": {
+      const cr = (p.changeRequests ?? []).find((c) => c.id === action.id);
+      if (!cr) throw new HttpError(404, "That change request no longer exists.");
+      if (cr.status !== "draft") throw new HttpError(409, "This change request has already been sent.");
+      if (action.action === "change_delete") {
+        p.changeRequests = (p.changeRequests ?? []).filter((c) => c !== cr);
+        log(p, user, `Deleted change request ${cr.number}`);
+        break;
+      }
+      if (action.action === "change_update") {
+        if (action.rate) cr.rate = action.rate;
+        for (const edit of action.items ?? []) {
+          const it = cr.items.find((x) => x.id === edit.id);
+          if (!it) continue;
+          if (edit.remove) cr.items = cr.items.filter((x) => x !== it);
+          else if (edit.hours !== undefined && (it.kind === "new" || it.kind === "changed")) it.hours = edit.hours;
+        }
+        if (action.summary) cr.summary = action.summary;
+        Object.assign(cr, totalsFor(cr.items, cr.rate));
+        break;
+      }
+      if (!p.clientId) throw new HttpError(400, "Invite the client to this project before sending a change request.");
+      if (cr.hours <= 0 && !cr.items.some((i) => i.kind === "changed")) throw new HttpError(400, "There is no extra work in this request. Nothing needs the client's approval.");
+      cr.status = "sent";
+      cr.sentAt = now;
+      log(p, user, `Sent change request ${cr.number} to the client (₹${cr.cost.toLocaleString("en-IN")}, about ${cr.days} working day${cr.days === 1 ? "" : "s"})`);
+      break;
+    }
+    case "change_decide": {
+      const cr = (p.changeRequests ?? []).find((c) => c.id === action.id);
+      if (!cr || cr.status === "draft") throw new HttpError(404, "That change request no longer exists.");
+      if (cr.status !== "sent") throw new HttpError(409, "This change request has already been answered.");
+      cr.status = action.decision === "approve" ? "approved" : "declined";
+      cr.decidedAt = now;
+      cr.decidedBy = user.name;
+      if (action.decision === "decline") cr.declineNote = action.note || undefined;
+      if (action.decision === "approve") {
+        // Approved extra work joins the checklist. The approved brief itself is never edited.
+        for (const it of cr.items.filter((i) => i.kind === "new" || i.kind === "changed")) {
+          p.deliverables.push({ id: uid("d"), text: `Change ${cr.number}: ${it.title}`, done: false, createdAt: now });
+        }
+      }
+      log(p, user, `${action.decision === "approve" ? "Approved" : "Declined"} change request ${cr.number}`);
+      break;
+    }
+    case "quote_create": {
+      const v = p.versions.find((x) => x.version === p.approvedVersion);
+      if (!v) throw new HttpError(409, "The client has not approved a brief yet. A quote is built from the approved brief.");
+      if (p.quote && (p.quote.status === "sent" || p.quote.status === "accepted")) throw new HttpError(409, p.quote.status === "accepted" ? "This quote has been accepted." : "Withdraw the sent quote before building a new one.");
+      const q = buildQuote({ points: v.points, projectType: v.projectType, baseVersion: v.version, rate: action.rate ?? p.quote?.rate, deadline: p.deadline, now });
+      q.revision = (p.quote?.revision ?? 0) + 1;
+      p.quote = q;
+      log(p, user, `Built a quote from brief version ${v.version}`);
+      break;
+    }
+    case "quote_update": {
+      const q = p.quote;
+      if (!q) throw new HttpError(404, "There is no quote yet.");
+      if (q.status === "sent" || q.status === "accepted") throw new HttpError(409, "A sent quote cannot be edited. Withdraw it first.");
+      if (action.rate) q.rate = action.rate;
+      if (action.lines) q.lines = action.lines.map((l) => ({ id: l.id && q.lines.some((x) => x.id === l.id) ? l.id : uid("ql"), text: l.text, hours: l.hours }));
+      if (action.milestones) {
+        if (percentTotal(action.milestones) !== 100) throw new HttpError(400, "The milestone percentages must add up to 100.");
+        q.milestones = action.milestones.map((m) => ({ id: m.id && q.milestones.some((x) => x.id === m.id) ? m.id : uid("ms"), title: m.title, description: m.description, percent: m.percent, amount: 0, due: m.due }));
+        if (!action.terms) q.terms = q.terms.map((t) => (/^Payment is due/.test(t) ? DEFAULT_TERMS(q.baseVersion, q.milestones.map((m) => m.percent))[3] : t));
+      }
+      if (action.validUntil) q.validUntil = action.validUntil;
+      if (action.terms) q.terms = action.terms;
+      p.quote = { ...recalc(q), updatedAt: now };
+      break;
+    }
+    case "quote_send": {
+      const q = p.quote;
+      if (!q) throw new HttpError(404, "There is no quote yet.");
+      if (q.status === "sent" || q.status === "accepted") throw new HttpError(409, "This quote has already been sent.");
+      if (!p.clientId) throw new HttpError(400, "Invite the client to this project before sending a quote.");
+      if (q.total <= 0) throw new HttpError(400, "The quote total is zero. Add the hours first.");
+      if (percentTotal(q.milestones) !== 100) throw new HttpError(400, "The milestone percentages must add up to 100.");
+      q.status = "sent";
+      q.sentAt = now;
+      q.decidedAt = undefined;
+      q.declineNote = undefined;
+      log(p, user, `Sent quote ${q.revision} to the client (₹${q.total.toLocaleString("en-IN")})`);
+      break;
+    }
+    case "quote_withdraw": {
+      const q = p.quote;
+      if (!q || q.status !== "sent") throw new HttpError(409, "Only a sent quote can be withdrawn.");
+      q.status = "draft";
+      q.sentAt = undefined;
+      log(p, user, `Withdrew quote ${q.revision} to edit it`);
+      break;
+    }
+    case "quote_decide": {
+      const q = p.quote;
+      if (!q || q.status === "draft") throw new HttpError(404, "There is no quote to answer.");
+      if (q.status !== "sent") throw new HttpError(409, "This quote has already been answered.");
+      if (action.decision === "accept") {
+        if (q.validUntil < new Date(now).toISOString().slice(0, 10)) throw new HttpError(409, "This quote has expired. Ask the freelancer for a new one.");
+        if (!action.name || action.name.length < 3) throw new HttpError(400, "Type your full name to accept the quote.");
+        q.status = "accepted";
+        q.signedName = action.name;
+        if (p.status === "approved") p.status = "in_progress";
+      } else {
+        q.status = "declined";
+        q.declineNote = action.note || undefined;
+      }
+      q.decidedAt = now;
+      q.decidedBy = user.name;
+      log(p, user, `${action.decision === "accept" ? "Accepted" : "Declined"} quote ${q.revision}`);
       break;
     }
   }

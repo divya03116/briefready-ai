@@ -8,7 +8,7 @@ import {
 } from "lucide-react";
 import { useEffect, useState, type ReactNode } from "react";
 import { api } from "@/lib/portal/api";
-import type { Role } from "@/lib/portal/types";
+import { waitingOnClient, type Role } from "@/lib/portal/types";
 import { usePortal } from "./PortalProvider";
 
 interface Item { href: string; label: string; icon: LucideIcon; badge?: number }
@@ -16,7 +16,7 @@ interface Item { href: string; label: string; icon: LucideIcon; badge?: number }
 function useNav(role: Role): Item[] {
   const { projects } = usePortal();
   if (role === "client") {
-    const pendingApprovals = projects.filter((p) => p.status === "awaiting_client").length;
+    const pendingApprovals = projects.reduce((n, p) => n + waitingOnClient(p).total, 0);
     const openQs = projects.reduce((n, p) => n + p.questions.filter((q) => q.status === "sent").length, 0);
     return [
       { href: "/client/dashboard", label: "Overview", icon: LayoutDashboard },

@@ -1,6 +1,10 @@
 /** Client-safe types and helpers shared by the server and both portals. */
 import type { Point, ProjectType, Review } from "@/lib/core/types";
 import type { PMNode } from "@/lib/core/export";
+import type { ChangeItem } from "@/lib/core/scope";
+import type { QuoteDoc } from "@/lib/core/pricing";
+
+export type { ChangeItem, QuoteDoc };
 
 export type Role = "client" | "freelancer";
 
@@ -110,6 +114,30 @@ export interface FileMeta {
   uploadedAt: number;
 }
 
+export type ChangeStatus = "draft" | "sent" | "approved" | "declined";
+
+/** A client message compared with the approved brief, with the extra time and cost it would add. */
+export interface ChangeRequestDoc {
+  id: string;
+  number: number;
+  /** What the client wrote. */
+  message: string;
+  /** Approved brief version the message was compared with. */
+  baseVersion: number;
+  items: ChangeItem[];
+  rate: number;
+  hours: number;
+  cost: number;
+  days: number;
+  summary: string;
+  status: ChangeStatus;
+  createdAt: number;
+  sentAt?: number;
+  decidedAt?: number;
+  decidedBy?: string;
+  declineNote?: string;
+}
+
 export interface ProjectDoc {
   id: string;
   /** Demo namespace. Set only on demonstration data. */
@@ -138,6 +166,8 @@ export interface ProjectDoc {
   comments: CommentDoc[];
   activity: ActivityDoc[];
   files: FileMeta[];
+  changeRequests?: ChangeRequestDoc[];
+  quote?: QuoteDoc;
   createdBy: string;
   createdAt: number;
   updatedAt: number;
@@ -182,3 +212,11 @@ export interface ProjectsPayload {
 }
 
 export const PROJECT_STATUSES = Object.keys(STATUS_LABEL) as ProjectStatus[];
+
+/** What is waiting for the client on one project: a brief, change requests and a quote. */
+export function waitingOnClient(p: Pick<ProjectDoc, "status" | "changeRequests" | "quote">) {
+  const brief = p.status === "awaiting_client" ? 1 : 0;
+  const changes = (p.changeRequests ?? []).filter((c) => c.status === "sent").length;
+  const quote = p.quote?.status === "sent" ? 1 : 0;
+  return { brief, changes, quote, total: brief + changes + quote };
+}

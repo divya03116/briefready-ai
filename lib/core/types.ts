@@ -48,6 +48,8 @@ export interface Review {
   aiUsed: boolean;
   aiModel?: string;
   aiError?: string;
+  /** Plain-language notes about the input, such as "mixed Hindi and English" or "very short message". */
+  notes?: string[];
 }
 
 export interface BriefField {

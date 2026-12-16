@@ -6,12 +6,14 @@ import { Suspense, useEffect, useState } from "react";
 import { Deliverables } from "@/components/freelancer/Deliverables";
 import { BriefTab, OverviewTab, RequirementsTab } from "@/components/freelancer/ProjectTabs";
 import { QuestionsPanel } from "@/components/freelancer/Questions";
+import { QuoteBuilder } from "@/components/freelancer/QuoteBuilder";
+import { ScopeChanges } from "@/components/freelancer/ScopeChanges";
 import { usePortal } from "@/components/portal/PortalProvider";
 import { Card, Empty, PageSkeleton, Progress, StatusBadge } from "@/components/portal/ui";
 import { PROJECT_TYPE_LABEL } from "@/lib/core/types";
 import { progressOf } from "@/lib/portal/types";
 
-const TABS = [["overview", "Overview"], ["requirements", "Requirements"], ["brief", "Brief"], ["deliverables", "Deliverables"], ["questions", "Client questions"]] as const;
+const TABS = [["overview", "Overview"], ["requirements", "Requirements"], ["brief", "Brief"], ["deliverables", "Deliverables"], ["questions", "Client questions"], ["changes", "Scope changes"], ["quote", "Quote"]] as const;
 type Tab = (typeof TABS)[number][0];
 
 function Workspace() {
@@ -63,6 +65,8 @@ function Workspace() {
         {tab === "brief" && <BriefTab key={p.draft?.updatedAt === undefined ? "none" : "draft"} project={p} />}
         {tab === "deliverables" && <Card><Deliverables project={p} /></Card>}
         {tab === "questions" && <QuestionsPanel project={p} />}
+        {tab === "changes" && <ScopeChanges project={p} />}
+        {tab === "quote" && <QuoteBuilder project={p} />}
       </div>
     </div>
   );

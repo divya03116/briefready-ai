@@ -6,13 +6,13 @@ import { useMemo } from "react";
 import { ActivityFeed } from "@/components/portal/ActivityFeed";
 import { usePortal } from "@/components/portal/PortalProvider";
 import { Card, Empty, PageHeader, Progress, Stat, StatusBadge } from "@/components/portal/ui";
-import { progressOf } from "@/lib/portal/types";
+import { progressOf, waitingOnClient } from "@/lib/portal/types";
 
 export default function ClientDashboard() {
   const { user, projects } = usePortal();
   const stats = useMemo(() => {
     const active = projects.filter((p) => p.status !== "completed").length;
-    const approvals = projects.filter((p) => p.status === "awaiting_client");
+    const approvals = projects.filter((p) => waitingOnClient(p).total > 0);
     const questions = projects.reduce((n, p) => n + p.questions.filter((q) => q.status === "sent").length, 0);
     return { total: projects.length, active, approvals, questions };
   }, [projects]);
@@ -33,7 +33,7 @@ export default function ClientDashboard() {
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         <Stat i={0} label="Total projects" value={stats.total} />
         <Stat i={1} label="Active projects" value={stats.active} tone="ok" />
-        <Stat i={2} label="Pending approvals" value={stats.approvals.length} tone={stats.approvals.length ? "accent" : "plain"} hint={stats.approvals.length ? "A brief is waiting for you" : "Nothing to approve"} />
+        <Stat i={2} label="Pending approvals" value={stats.approvals.length} tone={stats.approvals.length ? "accent" : "plain"} hint={stats.approvals.length ? "A brief, change or quote is waiting for you" : "Nothing to approve"} />
         <Stat i={3} label="Questions awaiting answers" value={stats.questions} tone={stats.questions ? "warn" : "plain"} hint={stats.questions ? "Your freelancer needs your input" : "All answered"} />
       </div>
 

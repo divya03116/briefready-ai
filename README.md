@@ -89,22 +89,34 @@ Paste ─▶ Rule scan ─▶ Gemini (JSON) ─▶ Zod schema ─▶ Quote check
 
 The freelancer portal calls the same `POST /api/analyze` endpoint as the free studio. If the server cannot be reached, the rule engine runs in the browser.
 
+## Scope changes, quotes and chat imports
+
+Three features that sit on top of the approved brief.
+
+**Scope change detector** (Freelancer → project → *Scope changes*)
+- Paste what the client wrote after approving the brief. Each point is compared with the confirmed points in the approved version and sorted as *new work*, *changed*, *already covered*, *answers an open point* or *too vague to price*.
+- New work is priced in hours and rupees from your hourly rate. You can edit the hours, remove lines and rewrite the message before you send it.
+- The client approves or declines on their *Changes* tab. Approving adds `Change N: …` deliverables and never edits the approved brief.
+- Quotes taken from the new message are checked against the message text, the same safety check the brief analysis uses. Totals are recalculated on the server.
+
+**Quote and agreement** (Freelancer → project → *Quote*, Client → project → *Quote*)
+- Builds a fixed-price quote from the confirmed points of the approved brief, with a 30 / 40 / 30 milestone split you can change. Points that are still unclear are listed as *not included until clarified* instead of being priced.
+- The client accepts by typing their name. A quote that has expired cannot be accepted.
+- `GET /api/projects/:id/agreement` returns a PDF agreement. The client only gets it once the quote has been sent. Demo projects carry a watermark. The PDF prints ₹ as "Rs." because the standard PDF fonts have no rupee sign.
+
+**Chat, email and voice imports** (Freelancer → *Create New Brief* → *Import a chat, email or voice note*)
+- Paste or upload a WhatsApp export (Android or iPhone), an email thread, or a call transcript. Pick whose messages are the client's. Timestamps, quoted replies, signatures, "ok" and "thanks" are dropped. Photos, files and voice notes are counted and reported.
+- Dictation uses the browser's speech recognition (Chrome or Edge). Uploading a voice note uses `POST /api/transcribe`, which needs `GEMINI_API_KEY`. Without it the endpoint answers 503 with a clear message and the rest of the app is unaffected.
+- Hinglish written in Latin letters ("15 hazaar tak", "kal tak chahiye", "jaldi", "aap decide kar lo") is understood by the rule engine, so money, dates and vague terms are found without Gemini. Devanagari script is not analysed.
+
 ## Upcoming features
 
-None of these exist yet. They are listed in roughly the order we expect to build them, and the same list is on the site under "Upcoming features".
+None of these exist yet.
 
-**Next**
-- **Scope change detector:** compares a client's new message with the approved brief and drafts a change request with the extra time and cost.
-- **Quote and agreement from the brief:** turns an approved brief into a fixed-price quote with milestones and a PDF agreement.
-- **Voice notes and chat imports:** transcribes WhatsApp voice notes, email threads and call recordings.
-
-**Then**
 - **Milestone payments:** each payment is released when the client approves the matching deliverable.
 - **Send deliverables to Notion, Trello, Jira or GitHub Issues:** keeps the status in sync both ways.
 - **Agency workspaces:** several freelancers under one account, with roles and a review step.
 - **More languages:** briefs and the client portal in Hindi, Gujarati, Spanish and more.
-
-**Later**
 - **Estimates from your past projects:** a suggested time and price range for a new brief.
 - **Mobile app and reminders:** clients answer and approve from their phone, with nudges for waiting questions.
 
@@ -150,14 +162,24 @@ components/portal/      shared portal shell, project list, brief viewer, files, 
 components/client/      client-only views (answering questions, reviewing and approving a brief)
 components/freelancer/  freelancer-only views (workbench, questions, deliverables)
 components/studio/      the analysis and brief editor, reused inside the freelancer portal
-lib/core/               rule engine, quote checker, checklists, brief builder
-lib/server/             token signing, auth, store adapters, demo environment, project permissions
+lib/core/               rule engine, Hinglish finders, quote checker, checklists, brief builder,
+                        chat import, scope comparison, estimates and quote builder
+lib/server/             token signing, auth, store adapters, demo environment, project permissions,
+                        PDF agreement
 tests/                  vitest: engine tests and portal workflow, permission and demo-isolation tests
 ```
 
 ## Tests
 
-`npm test` runs 31 tests: the analysis engine, and the portal's full invite → questions → answers → versioned brief → approval loop, role and ownership checks, approved-version immutability, invitation rules, demo isolation in both directions, session-token tampering and the Redis REST adapter.
+`npm test` runs 95 tests:
+
+- the analysis engine, including a 30-message set of Hinglish and chat-style requests;
+- chat, email and transcript parsing;
+- the scope change detector, pricing, milestone maths and the PDF agreement;
+- the portal's full invite → questions → answers → versioned brief → approval loop, change requests and quotes;
+- role and ownership checks, approved-version immutability, invitation rules, demo isolation in both directions, session-token tampering and the Redis REST adapter.
+
+The tests run against an in-memory store, so they need no database or API key.
 
 ## Privacy
 

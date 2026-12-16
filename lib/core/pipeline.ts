@@ -3,6 +3,7 @@ import { uid } from "./types";
 import { locateQuote, overlapRatio } from "./quote";
 import { runRules } from "./rules";
 import { missingPoints } from "./checklists";
+import { detectLanguage, wordCount } from "./hinglish";
 
 /** A point as proposed by the AI, before the safety gate. */
 export interface AiPoint {
@@ -79,7 +80,7 @@ export function mergePoints(aiPoints: Point[], rulePoints: Point[]): Point[] {
   const merged = [...aiPoints];
   for (const r of rulePoints) {
     const twin = merged.find(
-      (m) => m.span && r.span && m.label === r.label && overlapRatio(m.span, r.span) >= 0.5
+      (m) => m.span && r.span && m.label === r.label && (m.source !== "rules" || m.category === r.category) && overlapRatio(m.span, r.span) >= 0.5
     );
     if (twin) {
       if (r.label === "unclear") {
@@ -105,9 +106,17 @@ export function buildReview(
   const aiPoints = (ai?.points ?? []).map((p) => validateAiPoint(p, request));
   const points = mergePoints(aiPoints, rulePoints);
   const missing = missingPoints(request, projectType, points);
+  const notes: string[] = [];
+  if (detectLanguage(request) === "hinglish") {
+    notes.push("This message mixes Hindi and English. It was read as written, and every quote stays in the client's own words.");
+  }
+  if (wordCount(request) <= 8) {
+    notes.push("This message is very short, so most decisions are still open. The questions below are the ones to ask first.");
+  }
   return {
     request,
     projectType,
+    notes: notes.length ? notes : undefined,
     points: [...points, ...missing],
     projectTitle: ai?.projectTitle?.trim() || undefined,
     aiUsed: !!ai,

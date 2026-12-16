@@ -91,6 +91,11 @@ export function ReviewStep({ review, onPoints, onGenerate, onBack }: Props) {
           <ShieldCheck size={14} className="text-ok" /> Only Confirmed points are included in the brief
         </span>
       </div>
+      {review.notes?.map((n) => (
+        <p key={n} role="note" className="mt-2 flex items-start gap-1.5 rounded-lg border border-line bg-white px-2.5 py-1.5 text-xs text-muted">
+          <Info size={14} className="mt-px shrink-0" /> {n}
+        </p>
+      ))}
 
       <div className="mt-4 grid gap-5 lg:grid-cols-[1fr_1.1fr]">
         <section className="glass h-fit rounded-2xl p-5 lg:sticky lg:top-[136px]">

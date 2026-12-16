@@ -5,10 +5,12 @@
  */
 import { buildReview } from "@/lib/core/pipeline";
 import { rankQuestions } from "@/lib/core/brief";
+import { buildQuote } from "@/lib/core/pricing";
+import { compareToBrief, draftSummary, totalsFor } from "@/lib/core/scope";
 import type { ProjectType, Review } from "@/lib/core/types";
 import { uid } from "@/lib/core/types";
 import { reviewToDoc } from "@/lib/portal/briefDoc";
-import type { ProjectDoc, QuestionDoc, Role } from "@/lib/portal/types";
+import type { ChangeRequestDoc, ProjectDoc, QuestionDoc, Role } from "@/lib/portal/types";
 import { SAMPLES } from "@/lib/samples";
 import { randomToken } from "./token";
 import { getStore } from "./store";
@@ -17,6 +19,27 @@ import type { UserDoc } from "./auth";
 const DAY = 864e5;
 const H = 36e5;
 export const DEMO_TTL = 2 * DAY;
+
+/** A sample change request, so the scope check and approval flow can be tried straight away. */
+function demoChange(approved: Review, now: number, clientName: string): ChangeRequestDoc {
+  const message = "Can we also add push notifications for order updates? And we now want a loyalty points screen. Please keep it simple.";
+  const review = buildReview(message, "mobile_app", undefined, undefined, new Date(now));
+  const cmp = compareToBrief(approved.points, review.points);
+  const rate = 1500;
+  return {
+    id: "demo_cr_1",
+    number: 1,
+    message,
+    baseVersion: 1,
+    items: cmp.items,
+    rate,
+    ...totalsFor(cmp.items, rate),
+    summary: draftSummary({ items: cmp.items, rate, baseVersion: 1, client: clientName.split(" ")[0] }),
+    status: "sent",
+    createdAt: now - 3 * H,
+    sentAt: now - 2 * H,
+  };
+}
 
 export const demoIds = (ns: string) => ({ client: `demo_c_${ns}`, freelancer: `demo_f_${ns}` });
 
@@ -211,6 +234,15 @@ export async function ensureDemo(ns: string): Promise<void> {
         },
       ],
       approvedVersion: 1,
+      quote: {
+        ...buildQuote({ points: app.points, projectType: "mobile_app", baseVersion: 1, rate: 1500, deadline: "2027-10-20", now: now - 5 * DAY }),
+        status: "accepted",
+        sentAt: now - 5 * DAY - 3 * H,
+        decidedAt: now - 5 * DAY + H,
+        decidedBy: client.name,
+        signedName: client.name,
+      },
+      changeRequests: [demoChange(app, now, client.name)],
       questions: appQs,
       deliverables: deliverables([
         ["Menu browsing screens", true],
