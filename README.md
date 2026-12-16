@@ -72,7 +72,8 @@ The portals check for changes every few seconds and when the tab regains focus. 
 | `DEMO_SECRET` | No | Overrides the public key that signs demo sessions. |
 | `APP_URL` | For password reset | Public site address (for example `https://briefready-ai-six.vercel.app`) used in reset links. On Vercel the production domain is used automatically. |
 | `RESEND_API_KEY`, `MAIL_FROM` | No | Send password-reset emails. |
-| `NEXT_PUBLIC_FIREBASE_*`, `NEXT_PUBLIC_SPLINE_SCENE` | No | Optional analytics and hero scene. See `.env.example`. |
+| `NEXT_PUBLIC_ANALYTICS`, `NEXT_PUBLIC_FIREBASE_*` | No | Page-view analytics. Switch on Google Analytics for the Firebase project, then set `NEXT_PUBLIC_ANALYTICS=on`. Off by default. |
+| `NEXT_PUBLIC_SPLINE_SCENE` | No | Optional hero scene. See `.env.example`. |
 
 ## How the analysis works
 
