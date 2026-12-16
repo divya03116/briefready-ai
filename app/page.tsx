@@ -7,6 +7,7 @@ import { Workflow } from "@/components/landing/Workflow";
 import { LiveDemo } from "@/components/landing/LiveDemo";
 import { Features } from "@/components/landing/Features";
 import { Roadmap } from "@/components/landing/Roadmap";
+import { AllFeatures } from "@/components/landing/AllFeatures";
 import { CallToAction, Faq, Footer } from "@/components/landing/Closing";
 import { Preloader } from "@/components/fx/Preloader";
 
@@ -23,6 +24,7 @@ export default function Home() {
       <LiveDemo />
       <Features />
       <Roadmap />
+      <AllFeatures />
       <Faq />
       <CallToAction />
       <Footer />

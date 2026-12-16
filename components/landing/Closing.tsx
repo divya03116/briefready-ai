@@ -82,6 +82,7 @@ export function Footer() {
             <li><Link className="hover:text-fg" href="/register">Create an account</Link></li>
             <li><a className="hover:text-fg" href="#features">Features</a></li>
             <li><a className="hover:text-fg" href="#roadmap">New features</a></li>
+            <li><a className="hover:text-fg" href="#all-features">All features</a></li>
           </ul>
         </nav>
         <nav aria-label="Learn" className="text-sm">
